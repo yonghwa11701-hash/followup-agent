@@ -238,7 +238,18 @@ def dashboard(ts, preds, path):
     out += [f"<tr><td>{e(c)}</td><td>{e(', '.join(o))}</td></tr>" for c, o in sorted(conflicts(ts).items())]
     out.append("</table><h2>Team pipeline</h2><table><tr><th>Owner</th>" + "".join(f"<th>{s}</th>" for s in sts) + "</tr>")
     out += [f"<tr><td>{e(o)}</td>" + "".join(f"<td>{pipe[o][s] or ''}</td>" for s in sts) + "</tr>" for o in sorted(pipe)]
-    out.append("</table><h2>Actions due today or overdue, by person</h2>")
+    out.append("</table>")
+    g = __import__("pathlib").Path("claret_graph_results.json")
+    if g.exists():
+        w = json.loads(g.read_text()).get("warm_intros", [])
+        out.append(f"<h2>Warm intros for stalled threads ({len(w)}), from the TuringDB graph</h2>"
+                   "<small>A teammate who knows a partner at one of the company's investors. Strongest link first.</small>"
+                   "<table><tr><th>Company</th><th>Stuck with</th><th>Status</th><th>Ask</th><th>Partner</th><th>VC</th><th>Link</th></tr>")
+        out += [f"<tr><td>{e(r['c.name'])}</td><td>{e(r['me.name'])}</td><td>{e(r['e.status'])}</td><td>{e(r['intro.name'])}</td>"
+                f"<td>{e(r['k.partner'])}</td><td>{e(r['v.name'])}</td><td>{e(r['k.strength'])}</td></tr>"
+                for r in sorted(w, key=lambda r: ({'strong': 0, 'medium': 1, 'light': 2}.get(r['k.strength'], 3), r['c.name']))]
+        out.append("</table>")
+    out.append("<h2>Actions due today or overdue, by person</h2>")
     for o in sorted(rows_today):
         out.append(f"<h3>{e(o)} ({len(rows_today[o])})</h3><table><tr><th>Due</th><th>Action</th><th>Thread</th><th>Why</th></tr>")
         out += [f"<tr><td>{d}</td><td>{a}</td><td>{e(sj)}</td><td><small>{e(ev)}</small></td></tr>" for d, a, sj, ev in sorted(rows_today[o])]
