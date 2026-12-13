@@ -351,7 +351,7 @@ def dashboard(ts, preds, path):
     out = ["<meta charset=utf-8><title>FollowUp: Claret team view</title><style>body{font:14px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem}"
            "table{border-collapse:collapse;margin:.5rem 0 1.5rem}td,th{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}"
            "h2{margin-top:2rem}small{color:#666}</style>",
-           f"<h1>FollowUp: team view, {TODAY:%d %b %Y}</h1><small>Status by rules with quoted evidence. Nothing is sent. · <a href='/3d'>3D view: who is talking to whom</a> · <a href='/pitch'>Pitch</a></small>",
+           f"<h1>FollowUp: team view, {TODAY:%d %b %Y}</h1><small>Status by rules with quoted evidence. Nothing is sent. · <a href='/agent'>Agent view: watch it work</a> · <a href='/3d'>3D view: who is talking to whom</a> · <a href='/pitch'>Pitch</a></small>",
            "<h2>Conflicts: companies emailed by more than one person</h2><table><tr><th>Company</th><th>Teammates</th></tr>"]
     out += [f"<tr><td>{e(c)}</td><td>{e(', '.join(o))}</td></tr>" for c, o in sorted(conflicts(ts).items())]
     out.append("</table><h2>Team pipeline</h2><table><tr><th>Owner</th>" + "".join(f"<th>{s}</th>" for s in sts) + "</tr>")

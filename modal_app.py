@@ -17,7 +17,8 @@ image = (modal.Image.debian_slim().pip_install("fastapi[standard]")
          .add_local_file("sample_inbox.json", "/root/sample_inbox.json")
          .add_local_file("pitch.html", "/root/pitch.html")
          .add_local_file("claret_dashboard.html", "/root/claret_dashboard.html")
-         .add_local_file("claret_3d.html", "/root/claret_3d.html"))
+         .add_local_file("claret_3d.html", "/root/claret_3d.html")
+         .add_local_file("claret_agent.html", "/root/claret_agent.html"))
 app = modal.App("followup-agent", image=image)
 
 FORM = """<form method=post style="max-width:860px;margin:2rem auto;padding:0 1rem;font:15px system-ui">
@@ -64,6 +65,10 @@ def web():
     @api.get("/3d", response_class=HTMLResponse)
     def claret_3d():  # who is talking to whom at Claret, conflicts in red
         return open("/root/claret_3d.html").read()
+
+    @api.get("/agent", response_class=HTMLResponse)
+    def claret_agent():  # step-by-step replay of the agent on one thread, with evidence per step
+        return open("/root/claret_agent.html").read()
 
     @api.post("/", response_class=HTMLResponse)
     def custom(inbox: str = Form(...)):
