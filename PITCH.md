@@ -16,7 +16,7 @@ Live demo: `/` (sample inbox, Claude drafts) and `/claret` (team view on Claret'
 | 9 First week | 2:45–2:55 | "In a first week with Claret: read-only Outlook connection, write back to the CRM, tune the phrases on your own mail." |
 | 10 Close | 2:55–3:00 | "FollowUp: where every thread stands, and what's next." |
 
-If there is time for a live demo, open `/claret`, scroll to "Actions due today or overdue, by person", then to "Needs a human".
+If there is time for a live demo, open `/claret`: "Conflicts" at the top, then "Needs a human look", then "Actions due today or overdue, by person".
 
 ## Likely questions (short, true answers)
 
