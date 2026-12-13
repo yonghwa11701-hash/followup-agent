@@ -38,7 +38,7 @@ python3 followup.py --today 2026-12-13              # stages + Claude drafts
 python3 followup.py --today 2026-12-13 --offline    # stages + template drafts, no model
 python3 followup.py my_inbox.json                   # your own threads, today's date
 open report.html                                    # review, approve or skip
-python3 -m pytest -q test_followup.py               # 11 tests
+python3 -c "import test_followup as t; [getattr(t,n)() for n in dir(t) if n.startswith('test_')]"
 modal deploy modal_app.py                          # hosted demo (needs Modal Secret "openrouter")
 ```
 
