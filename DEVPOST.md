@@ -15,8 +15,8 @@ Growth lenders send a lot of first-touch outreach. Replies come back at differen
 - **Status for every thread**, using Claret's seven statuses (awaiting reply, live, meeting booked, not now, referred, declined, bounced/out of office), each with the exact line from the thread that decided it.
 - **Next action and due date** from Claret's default rules: working days, England and Wales bank holidays, out-of-office return dates, revisit months ("around February"), and re-engaging a "not now" company when a later funding round or finance hire appears in the signals feed.
 - **Team view:** pipeline by owner, actions due today, and the 19 companies emailed by more than one teammate.
-- **Drafts:** on Claret's mailbox, 175 drafts in each sender's own greeting and sign-off, built only from facts in the thread (a re-engage draft cites the funding or hiring news that triggered it). In the general agent and the live demo, Claude writes the drafts and a checker flags any number or name not in the thread. A person approves or skips each draft. Nothing is sent automatically.
-- **Needs a human:** 12 threads with ambiguous replies that no rule covers are flagged for a person rather than guessed.
+- **Drafts:** on Claret's mailbox, 170 drafts in each sender's own greeting and sign-off, built only from facts in the thread (a re-engage draft cites the funding or hiring news that triggered it). In the general agent and the live demo, Claude writes the drafts and a checker flags any number or name not in the thread. A person approves or skips each draft. Nothing is sent automatically.
+- **Needs a human:** 8 threads with ambiguous replies that no rule covers are flagged for a person rather than guessed.
 - **Optional relationship graph (TuringDB):** for 125 stalled companies, the strongest warm-intro route through a teammate who knows one of the company's investors.
 
 ### How we built it
