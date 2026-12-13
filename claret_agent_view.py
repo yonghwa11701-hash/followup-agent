@@ -46,10 +46,13 @@ def trace(t, p, styles):
                   f"(Claret's default rules: working days, England and Wales bank holidays)."))
     steps.append(("Check the relationship graph (TuringDB)", " ".join(p.get("notes") or []) or "No conflict and no warm intro needed."))
     if p.get("draft"):
-        flags = followup.check(p["draft"], {**t, "contact": "", "company": " ".join(company)})
+        sigs = [g["headline"] for g in ca.SIGNALS
+                if (g.get("company_domain") or "").lower() in t["_domains"] or g.get("company_name") in company]
+        flags = followup.check(p["draft"], {**t, "contact": "", "company": " ".join(company + sigs)})
+        src_note = f" Sources: the thread, plus {len(sigs)} matching item(s) in signals.json." if sigs else " Source: the thread."
         steps.append(("Write the draft in the sender's style", p["draft"]))
-        steps.append(("Fact-check the draft", "Flags: " + "; ".join(flags) if flags else
-                      "No name or number in the draft is missing from the thread."))
+        steps.append(("Fact-check the draft", ("Flags: " + "; ".join(flags) if flags else
+                      "Every name and number in the draft appears in its sources.") + src_note))
     else:
         steps.append(("Write the draft", "No draft for this action."))
     steps.append(("Hand over", ("⚠ Ask a human: " + p["needs_human"]) if p.get("needs_human")
