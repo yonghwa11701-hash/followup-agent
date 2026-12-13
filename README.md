@@ -63,7 +63,7 @@ Offline run on the sample inbox, 13 December 2026:
 Wrote report.html
 ```
 
-With Claude switched on, the drafts use the thread's content (for example, Priya asked for typical terms and an example covenant package, so the draft says these will follow without inventing any figures). Each report card shows the stage, the evidence line, the draft, any checker flags and which engine wrote it.
+With Claude switched on, the drafts use the thread's content. For example, Priya asked for typical terms and an example covenant package; the prompt tells Claude to say these will be sent, without inventing figures, and the checker flags any number that slips in anyway. Each report card shows the stage, the evidence line, the draft, any checker flags and which engine wrote it.
 
 ## Limits
 
