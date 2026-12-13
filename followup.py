@@ -192,34 +192,73 @@ def run(inbox, today, offline=False):
 
 
 def to_html(rows, today):
+    hot = {"We owe a reply", "No reply yet"}
     cards = []
     for r in rows:
         dr = ""
         if "draft" in r:
             fl = "".join(f"<li>{html.escape(f)}</li>" for f in r["flags"]) or "<li class=ok>No unsupported names or numbers</li>"
             dr = (f"<pre>{html.escape(r['draft'])}</pre><ul class=flags>{fl}</ul>"
-                  f"<p class=eng>Drafted by {html.escape(r['engine'])}</p>"
-                  "<div class=btns><button onclick=\"this.closest('.card').classList.add('ok')\">Approve</button>"
-                  "<button onclick=\"this.closest('.card').classList.add('skip')\">Skip</button></div>")
-        cards.append(f"<div class=card><h3>{html.escape(r['contact'])} · {html.escape(r['company'])}</h3>"
-                     f"<p class=st>{html.escape(r['stage'])}</p><p>{html.escape(r['action'])}</p>"
+                  f"<div class=foot><span class=eng>Drafted by {html.escape(r['engine'])}</span><span class=btns>"
+                  "<button class=primary onclick=\"this.closest('.card').classList.add('ok')\">Approve</button>"
+                  "<button onclick=\"this.closest('.card').classList.add('skip')\">Skip</button></span></div>")
+        tag = "tag hot" if r["stage"] in hot else "tag"
+        cards.append(f"<div class=card><div class=cardTop><h3>{html.escape(r['contact'])} · {html.escape(r['company'])}</h3>"
+                     f"<span class='{tag}'>{html.escape(r['stage'])}</span></div><p class=act>{html.escape(r['action'])}</p>"
                      f"<p class=ev>Evidence: {html.escape(r['evidence'])}</p>{dr}</div>")
     counts = {}
     for r in rows:
         counts[r["stage"]] = counts.get(r["stage"], 0) + 1
-    summary = " · ".join(f"{html.escape(k)}: {v}" for k, v in counts.items())
-    return f"""<!DOCTYPE html><html><head><meta charset=utf-8><title>FollowUp</title><style>
-body{{font:15px/1.45 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}}
-.card{{border:1px solid #ddd;border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}}
-.card.ok{{border-color:#2a7d46;background:#f3faf5}} .card.skip{{opacity:.45}}
-h3{{margin:0 0 .3rem}} .st{{font-weight:600;color:#7a4b00;margin:.2rem 0}} .ev{{color:#555;font-size:13px}}
-pre{{white-space:pre-wrap;background:#f6f6f6;padding:.8rem;border-radius:6px;font:14px/1.45 system-ui}}
-.sum{{color:#555;font-size:14px}} .flags{{color:#a11;font-size:13px}} .flags .ok{{color:#2a7d46}} .eng{{font-size:12px;color:#777}}
-button{{margin-right:.5rem;padding:.35rem .9rem;border-radius:6px;border:1px solid #999;background:#fff;cursor:pointer}}
-</style></head><body><h1>FollowUp</h1><p>{len(rows)} conversations, as of {today}. Nothing is sent without your approval.</p>
-<p class=sum>{summary}</p>
-{''.join(cards)}</body></html>"""
-
+    summary = "".join(f"<span class=pill>{html.escape(k)} <b>{v}</b></span>" for k, v in counts.items())
+    drafts = sum(1 for r in rows if "draft" in r)
+    flagged = sum(1 for r in rows if r.get("flags"))
+    owe = sum(1 for r in rows if r["stage"] in hot)
+    kpis = [("Conversations", len(rows), ""), ("Chase or reply now", owe, "hot"),
+            ("Drafts written", drafts, ""), ("Drafts flagged", flagged, "hot" if flagged else "")]
+    kpi_html = "".join(f"<div class=kpi><span>{l}</span><strong class='{c}'>{v}</strong></div>" for l, v, c in kpis)
+    return f"""<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>FollowUp</title><style>
+:root{{--ink:#1c2638;--soft:#606b7a;--line:#e0e3e7;--bg:#f6f7f9;--accent:#eb511a;--rust:#b73808;--peach:#fff2e9;--muted:#f1f3f6;--slate:#485a70}}
+*{{box-sizing:border-box}} body{{margin:0;font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}}
+a{{color:inherit}} h1,h2,h3{{margin:0;font-weight:650;letter-spacing:-.03em;line-height:1.25}}
+header{{background:#fff;border-bottom:1px solid var(--line)}}
+.nav{{height:68px;display:flex;align-items:center;gap:16px}} .wrap{{width:min(94%,1100px);margin:auto}}
+.brand{{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:650;letter-spacing:-1px}}
+.navLabel{{font-size:14px;color:var(--soft);border-left:1px solid #d4d7de;padding-left:16px}} .spacer{{flex:1}}
+.navLink{{font-size:14px;font-weight:600;text-decoration:none}} .navLink:hover{{color:var(--accent)}}
+.demo{{font-size:12px;font-weight:550;background:var(--muted);color:#4b5666;padding:4px 9px;border-radius:6px}}
+main{{padding:26px 0 10px}} h1{{font-size:clamp(26px,2.2vw,34px)}} .meta{{color:var(--soft);font-size:14px;margin-top:6px}}
+.box{{background:#fff;border:1px solid var(--line);border-radius:14px}}
+.kpis{{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0;margin:20px 0 14px}}
+.kpi{{padding:2px 24px;border-left:1px solid var(--line)}} .kpi:first-child{{border-left:0}}
+.kpi span{{font-size:14px;font-weight:550;color:var(--slate)}} .kpi strong{{display:block;font-size:40px;font-weight:650;letter-spacing:-.04em;line-height:1.15}}
+.kpi strong.hot{{color:var(--accent)}}
+.pills{{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}} .pill{{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13.5px;color:var(--slate)}}
+.pill b{{color:var(--ink);margin-left:3px}}
+.teamLink{{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;margin:14px 0;text-decoration:none;border-color:#f7c3a8;background:var(--peach)}}
+.teamLink b{{color:var(--rust)}} .teamLink:hover{{border-color:var(--accent)}}
+.card{{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:14px 0}}
+.card.ok{{border-color:#2a7d46;box-shadow:inset 4px 0 0 #2a7d46}} .card.skip{{opacity:.45}}
+.cardTop{{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}} h3{{font-size:17px}}
+.tag{{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:6px;background:var(--muted);color:var(--slate)}}
+.tag.hot{{background:var(--peach);color:var(--rust)}}
+.act{{margin:8px 0 4px;font-weight:550}} .ev{{color:var(--soft);font-size:13.5px;border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}}
+pre{{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);padding:14px 16px;border-radius:10px;font:14.5px/1.55 Inter,-apple-system,sans-serif;margin:12px 0 8px}}
+.flags{{list-style:none;padding:0;margin:0;color:var(--rust);font-size:13.5px}} .flags .ok{{color:#2a7d46}} .flags .ok:before{{content:"✓ "}}
+.foot{{display:flex;justify-content:space-between;align-items:center;margin-top:10px}} .eng{{font-size:12.5px;color:var(--soft)}}
+button{{font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;margin-left:8px;color:var(--ink)}}
+button.primary,form button{{background:var(--accent);border-color:var(--accent);color:#fff}} button:hover{{border-color:var(--accent)}}
+form{{width:min(94%,1100px)!important;max-width:none!important;margin:10px auto 40px!important;padding:22px 24px!important;background:#fff;border:1px solid var(--line);border-radius:14px;font:15px Inter,-apple-system,sans-serif!important}}
+form textarea{{border:1px solid #d4d7de;border-radius:10px;padding:12px}} form button{{margin-left:0}}
+@media(max-width:800px){{.kpis{{grid-template-columns:repeat(2,1fr);row-gap:14px}} .navLabel{{display:none}}}}
+</style></head><body>
+<header><div class="wrap nav"><div class=brand><svg viewBox="0 0 36 36" width=34 height=34 aria-hidden=true><g fill=none stroke="#ed531c" stroke-width="4.4" stroke-linecap=round><path d="M6 18h17"/><path d="M17 9l9 9-9 9"/></g><circle cx=30 cy=18 r="3.6" fill="#ed531c"/></svg>FollowUp</div>
+<span class=navLabel>Whose move is it in each thread? Here is the next message.</span><div class=spacer></div>
+<a class=navLink href="/claret">Team view (250 threads) →</a><span class=demo>Demo data</span></div></header>
+<main class=wrap><h1>Sample inbox</h1><p class=meta>{len(rows)} conversations, as of {today}. Nothing is sent without your approval.</p>
+<section class="box kpis" aria-label="Key numbers">{kpi_html}</section>
+<div class=pills>{summary}</div>
+<a class="box teamLink" href="/claret"><span>See the same agent on Claret's mailbox: <b>250 threads across 10 teammates</b>, with a pipeline map, clashes and CRM fixes.</span><b>Open team view →</b></a>
+{''.join(cards)}</main></body></html>"""
 
 if __name__ == "__main__":
     args = sys.argv[1:]
