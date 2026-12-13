@@ -39,9 +39,11 @@ def text_of(msg):
 
 def threads(mailbox):
     by = defaultdict(list)
+    owner = {}
     for mb in mailbox["mailboxes"]:
         for m in mb.get("value", mb.get("messages", [])):
             by[m["conversationId"]].append(m)
+            owner[m["conversationId"]] = mb.get("displayName") or mb.get("user_id")
     out = []
     for cid, msgs in by.items():
         msgs.sort(key=lambda m: m.get("sentDateTime") or m.get("receivedDateTime") or "")
@@ -58,7 +60,7 @@ def threads(mailbox):
             conv.append({"from": "me" if sender.endswith(OURS) else "them", "date": when,
                          "text": (m.get("subject") or "") + " " + text_of(m) if not conv else text_of(m)})
         out.append({"id": cid, "contact": "x y", "company": "", "subject": msgs[0].get("subject", ""),
-                    "messages": conv, "_booked": booked, "_domains": doms})
+                    "messages": conv, "_booked": booked, "_domains": doms, "_owner": owner[cid]})
     return out
 
 
@@ -205,9 +207,52 @@ def predict(mailbox):
     return preds
 
 
+PERSONAL = {"gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "icloud.com", "proton.me", "protonmail.com", "me.com"}
+
+
+def conflicts(ts):
+    """Companies (by CRM domain, so duplicate CRM names merge) emailed by more than one teammate."""
+    who = defaultdict(set)
+    for t in ts:
+        for d in t["_domains"] - PERSONAL:
+            who[NAME_BY_DOMAIN.get(d, d)].add(t["_owner"])
+    return {c: sorted(o) for c, o in who.items() if len(o) > 1}
+
+
+def dashboard(ts, preds, path):
+    e = html.escape
+    rows_today = defaultdict(list)
+    for t in ts:
+        p = preds[t["id"]]
+        if p["due_date"] <= TODAY.isoformat() and p["action"] not in ("close_and_suppress", "park_until"):
+            rows_today[t["_owner"]].append((p["due_date"], p["action"], t["subject"], p["evidence"]))
+    pipe = defaultdict(lambda: defaultdict(int))
+    for t in ts:
+        pipe[t["_owner"]][preds[t["id"]]["status"]] += 1
+    sts = ["awaiting_reply", "live", "meeting_booked", "not_now", "referred", "declined", "bounced_ooo"]
+    out = ["<meta charset=utf-8><title>FollowUp: Claret team view</title><style>body{font:14px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem}"
+           "table{border-collapse:collapse;margin:.5rem 0 1.5rem}td,th{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}"
+           "h2{margin-top:2rem}small{color:#666}</style>",
+           f"<h1>FollowUp: team view, {TODAY:%d %b %Y}</h1><small>Status by rules with quoted evidence. Nothing is sent.</small>",
+           "<h2>Conflicts: companies emailed by more than one person</h2><table><tr><th>Company</th><th>Teammates</th></tr>"]
+    out += [f"<tr><td>{e(c)}</td><td>{e(', '.join(o))}</td></tr>" for c, o in sorted(conflicts(ts).items())]
+    out.append("</table><h2>Team pipeline</h2><table><tr><th>Owner</th>" + "".join(f"<th>{s}</th>" for s in sts) + "</tr>")
+    out += [f"<tr><td>{e(o)}</td>" + "".join(f"<td>{pipe[o][s] or ''}</td>" for s in sts) + "</tr>" for o in sorted(pipe)]
+    out.append("</table><h2>Actions due today or overdue, by person</h2>")
+    for o in sorted(rows_today):
+        out.append(f"<h3>{e(o)} ({len(rows_today[o])})</h3><table><tr><th>Due</th><th>Action</th><th>Thread</th><th>Why</th></tr>")
+        out += [f"<tr><td>{d}</td><td>{a}</td><td>{e(sj)}</td><td><small>{e(ev)}</small></td></tr>" for d, a, sj, ev in sorted(rows_today[o])]
+        out.append("</table>")
+    open(path, "w").write("\n".join(out))
+
+
 if __name__ == "__main__":
     mb = json.load(open(sys.argv[1]))
     load_context(__import__("pathlib").Path(sys.argv[1]).parent)
     p = predict(mb)
     json.dump(p, open(sys.argv[2], "w"), indent=1)
+    ts = threads(mb)
+    c = conflicts(ts)
+    dashboard(ts, p, "claret_dashboard.html")
+    print(len(c), "conflicts; dashboard written to claret_dashboard.html")
     print(len(p), "threads predicted")
