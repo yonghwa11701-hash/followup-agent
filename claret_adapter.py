@@ -34,6 +34,7 @@ def text_of(msg):
     raw = re.sub(r"<br\s*/?>|</p>|</div>", "\n", raw, flags=re.I)
     raw = html.unescape(re.sub(r"<[^>]+>", " ", raw))
     raw = QUOTE.split(raw)[0]
+    raw = re.sub(r"_{3,}|Sent from my (iPhone|iPad|Android|mobile)", " ", raw)
     return " ".join(raw.split())
 
 
@@ -70,16 +71,29 @@ OOO = re.compile(r"(out of (the )?office|away (travelling|on|until)|i'?m away|wi
                  r"on (annual |parental )?leave|automatic reply|auto-?reply|limited access to email|responses will be delayed)", re.I)
 DECLINE = re.compile(r"(not interested|no thanks|not a fit|we'?ll pass|we will pass|decided against|"
                      r"(isn't|is not|not) something we('ll| will| would)? consider|remove me|unsubscribe|"
-                     r"don't (contact|email) (me|us)|not for us|no interest)", re.I)
+                     r"don't (contact|email) (me|us)|not for us|no interest|"
+                     r"(signed|have|closed|agreed) a (debt |credit )?facility with another lender|we'?re covered)", re.I)
 REFERRED = re.compile(r"(not the right person|(please )?(speak|talk) (to|with)|reach (out to )?(him|her|them)|"
                       r"(handles|covers|owns|looks after|manages) (all |our )?(this|debt|financ|fund)|now covers|"
-                      r"moved roles|you can reach|better placed|right person|loop(ing)? in|cc'?(ing|ed|'d))", re.I)
+                      r"moved roles|you can reach|better placed|right person|loop(ing)? in|cc'?(ing|ed|'d)|sits with|"
+                      r"(is|are) the (person|one) to|copying (in )?[A-Z]|(added|adding) [A-Z][a-z]+ (in|to))", re.I)
+ROLE = re.compile(r"\b(head of|director|cfo|coo|ceo|vp|vice president|finance|treasur|controller|founder|partner|manager|lead)\b", re.I)
+
+
+def names_someone(text):
+    """A referral must point to a real person: an email address, or a name next to a role.
+    A signature's capitalised name alone is not enough."""
+    body = re.split(r"\b(Best|Thanks|Regards|Cheers|Kind regards|Sent from)\b", text)[0]
+    return bool(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text)) or (
+        bool(re.search(r"[A-Z][a-z]+ [A-Z][a-z]+", body)) and bool(ROLE.search(body)))
 NOT_NOW = re.compile(r"(at the moment|right now|for now|not (a )?priority|not yet|too early|check back|reconnect|"
                      r"once we('ve| have)?|after (our|the|we)|in a few (months|weeks)|happy to (talk|chat) then|"
-                     r"next (round|year|quarter)|later (this|next) year|fully funded|revisit|circle back|"
+                     r"next (round|year|quarter)|later (this|next) year|fully funded|revisit|circle back|parked|ping me then|"
+                     r"until (q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|the new year)|"
                      r"(in|around|by) (january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]|spring|summer|autumn|the new year))", re.I)
 BOOKED = re.compile(r"(see you (on |then|monday|tuesday|wednesday|thursday|friday|next)|works for (me|us)|"
-                    r"confirmed for|calendar invite|invite (sent|accepted)|booked|that time works|speak (then|on))", re.I)
+                    r"confirmed for|calendar invite|invite (sent|accepted)|booked|that time works|speak (then|on)|"
+                    r"is good for me|works well for me|(?<!happy to )(?<!glad to )talk then)", re.I)
 
 
 def claret_status(t):
@@ -99,7 +113,7 @@ def claret_status(t):
         return "bounced_ooo", lt
     if DECLINE.search(x):
         return "declined", lt
-    if REFERRED.search(x) and (re.search(r"@|[A-Z][a-z]+ [A-Z][a-z]+", lt["text"])):
+    if REFERRED.search(x) and names_someone(lt["text"]):
         return "referred", lt
     if t["_booked"] or BOOKED.search(x):
         return "meeting_booked", lt
@@ -133,6 +147,10 @@ def find_date(text, after):
         mo, dy = MONTHS[m.group(2).lower()], int(m.group(1))
         y = after.year + (1 if (mo, dy) < (after.month, after.day) else 0)
         return date(y, mo, dy)
+    m = re.search(r"\bq([1-4])\b", text, re.I)
+    if m:
+        mo = 3 * int(m.group(1)) - 2
+        return date(after.year + (1 if mo <= after.month else 0), mo, 1)
     m = re.search(r"\b(january|february|march|april|may|june|july|august|september|october|november|december)\b", text, re.I)
     if m:
         mo = MONTHS[m.group(1).lower()]
@@ -198,6 +216,75 @@ def next_action(status, t, ev):
     return "retry_after_return", max(add_wd(back, 1), TODAY) if back else TODAY
 
 
+def review_flag(t, status):
+    """Orchestra-style 'ask a human' flag: say when the rules are unsure instead of guessing."""
+    theirs = [m for m in t["messages"] if m["from"] == "them"]
+    if not theirs:
+        return None
+    x = followup.norm(theirs[-1]["text"])
+    hits = [n for n, r in (("declined", DECLINE), ("referred", REFERRED), ("meeting_booked", BOOKED),
+                           ("not_now", NOT_NOW), ("bounced_ooo", OOO)) if r.search(x)]
+    if len(hits) > 1:
+        return f"Ambiguous reply: matches {', '.join(hits)}. Check before acting."
+    if not hits and status == "live" and "?" not in x and len(x) < 400:
+        return "Reply matched no rule and asks nothing. Confirm it is really live."
+    return None
+
+
+GREET = re.compile(r"^(?:[^,.!?]{0,80}?\b)?(Hi|Hello|Hey|Dear|Good morning|Good afternoon|Morning)\s+([A-Z][a-z]+)", re.S)
+
+
+def sender_styles(ts):
+    """Each teammate's usual greeting and sign-off, learned from their own sent emails."""
+    from collections import Counter
+    greet, sign = defaultdict(Counter), defaultdict(Counter)
+    for t in ts:
+        me = t["_owner"]
+        first = me.split()[0]
+        for m in t["messages"]:
+            if m["from"] != "me" or BOUNCE.search(m["text"]):
+                continue
+            g = GREET.search(m["text"][:160])
+            if g:
+                greet[me][g.group(1)] += 1
+            k = re.search(r"([A-Z][A-Za-z ]{1,20}?),?\s+" + re.escape(first) + r"\s+" + re.escape(me), m["text"])
+            if k:
+                sign[me][k.group(1).strip().split()[-2:] and " ".join(k.group(1).strip().split()[-2:])] += 1
+    return {o: (greet[o].most_common(1)[0][0] if greet[o] else "Hi",
+                sign[o].most_common(1)[0][0] if sign[o] else "Best") for o in set(greet) | set(sign)}
+
+
+def contact_first(t):
+    for m in t["messages"]:
+        if m["from"] == "me":
+            g = GREET.search(m["text"][:200])
+            if g:
+                return g.group(2)
+    return "there"
+
+
+def draft_for(t, p, style, signal=None):
+    """Plain, checkable drafts in the sender's own greeting and sign-off. No model, so nothing invented."""
+    greet, sign = style
+    me = t["_owner"].split()[0]
+    who = contact_first(t)
+    subj = re.sub(r"^(re|fw|fwd):\s*", "", t["subject"] or "our note", flags=re.I)
+    last_me = next((m for m in reversed(t["messages"]) if m["from"] == "me"), None)
+    when = date.fromisoformat(last_me["date"]).strftime("%-d %B") if last_me else ""
+    a = p["action"]
+    if a == "follow_up":
+        body = f"Following up on my note of {when} about {subj}. Would a short call be useful?"
+    elif a == "re_engage" and signal:
+        body = f"I saw the news: {signal['headline']}. Congratulations. You mentioned coming back to this later, so is now a better time for a short call?"
+    elif a == "retry_after_return":
+        body = f"I hope your time away went well. Sending my note about {subj} back to the top of your inbox."
+    elif a == "reply":
+        body = "Thanks for your question. [Answer to be written by the owner: see their message above.]"
+    else:
+        return None
+    return f"{greet} {who},\n\n{body}\n\n{sign},\n{me}"
+
+
 def graph_hints():
     """Conflicts and warm intros from claret_graph.py (TuringDB), if it has been run."""
     g = __import__("pathlib").Path(__file__).with_name("claret_graph_results.json")
@@ -214,7 +301,9 @@ def graph_hints():
 def predict(mailbox):
     preds = {}
     conf, warm = graph_hints()
-    for t in threads(mailbox):
+    ts_all = threads(mailbox)
+    styles = sender_styles(ts_all)
+    for t in ts_all:
         status, ev = claret_status(t)
         action, due = next_action(status, t, ev)
         names = {NAME_BY_DOMAIN.get(d) for d in t["_domains"]} - {None}
@@ -226,7 +315,12 @@ def predict(mailbox):
             w = warm.get(n)
             if w and w["intro.name"] != t["_owner"] and (action in ("close_or_try_other_contact", "re_engage") or status == "not_now"):
                 note.append(f"Warm intro: ask {w['intro.name']}, who knows {w['k.partner']} at {w['v.name']} ({w['k.strength']}).")
-        preds[t["id"]] = {"status": status, "action": action, "due_date": due.isoformat(), "notes": note, "evidence": f'{ev["from"]} {ev["date"]}: {ev["text"][:200]}'}
+        flag = review_flag(t, status)
+        sig = reactivation(t, date.fromisoformat(ev["date"])) if action == "re_engage" else None
+        p0 = {"action": action}
+        preds[t["id"]] = {"status": status, "action": action, "due_date": due.isoformat(), "notes": note,
+                          "needs_human": flag, "draft": draft_for(t, p0, styles.get(t["_owner"], ("Hi", "Best")), sig),
+                          "evidence": f'{ev["from"]} {ev["date"]}: {ev["text"][:200]}'}
     return preds
 
 
@@ -248,7 +342,8 @@ def dashboard(ts, preds, path):
     for t in ts:
         p = preds[t["id"]]
         if p["due_date"] <= TODAY.isoformat() and p["action"] not in ("close_and_suppress", "park_until"):
-            rows_today[t["_owner"]].append((p["due_date"], p["action"] + "".join(" — " + n for n in p.get("notes", [])), t["subject"], p["evidence"]))
+            dr = ("<pre style='white-space:pre-wrap;margin:4px 0;background:#f6f6f6;padding:6px'>" + e(p["draft"]) + "</pre>") if p.get("draft") else ""
+            rows_today[t["_owner"]].append((p["due_date"], e(p["action"] + "".join(" — " + n for n in p.get("notes", []))) + dr, t["subject"], p["evidence"]))
     pipe = defaultdict(lambda: defaultdict(int))
     for t in ts:
         pipe[t["_owner"]][preds[t["id"]]["status"]] += 1
@@ -272,10 +367,15 @@ def dashboard(ts, preds, path):
                 f"<td>{e(r['k.partner'])}</td><td>{e(r['v.name'])}</td><td>{e(r['k.strength'])}</td></tr>"
                 for r in sorted(w, key=lambda r: ({'strong': 0, 'medium': 1, 'light': 2}.get(r['k.strength'], 3), r['c.name']))]
         out.append("</table>")
+    flagged = [(t, preds[t["id"]]) for t in ts if preds[t["id"]].get("needs_human")]
+    out.append(f"<h2>Needs a human look ({len(flagged)})</h2><small>The rules were unsure, so FollowUp asks instead of guessing.</small>"
+               "<table><tr><th>Owner</th><th>Thread</th><th>Status given</th><th>Why unsure</th></tr>")
+    out += [f"<tr><td>{e(t['_owner'])}</td><td>{e(t['subject'])}</td><td>{p['status']}</td><td>{e(p['needs_human'])}</td></tr>" for t, p in flagged]
+    out.append("</table>")
     out.append("<h2>Actions due today or overdue, by person</h2>")
     for o in sorted(rows_today):
         out.append(f"<h3>{e(o)} ({len(rows_today[o])})</h3><table><tr><th>Due</th><th>Action</th><th>Thread</th><th>Why</th></tr>")
-        out += [f"<tr><td>{d}</td><td>{a}</td><td>{e(sj)}</td><td><small>{e(ev)}</small></td></tr>" for d, a, sj, ev in sorted(rows_today[o])]
+        out += [f"<tr><td>{d}</td><td>{a}</td><td>{e(sj)}</td><td><small>{e(ev)}</small></td></tr>" for d, a, sj, ev in sorted(rows_today[o], key=lambda r: r[0])]
         out.append("</table>")
     open(path, "w").write("\n".join(out))
 

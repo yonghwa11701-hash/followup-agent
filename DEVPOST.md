@@ -1,39 +1,54 @@
 # Devpost fields (paste-ready)
 
 ## Project name
-FollowUp
+FollowUp: the outreach follow-up agent
 
 ## Elevator pitch
-Reads a deal team's outreach threads, says where each one stands with the line that proves it, and drafts the next follow-up. A checker flags invented names or numbers. Nothing is sent.
+Reads a deal team's outreach mailbox, says where every thread stands with the line that proves it, sets the next action and due date, and drafts the follow-up. Nothing is sent.
 
 ## About the project
 
 ### Inspiration
-Deal teams at growth lenders send a lot of first-touch outreach. Replies come back at different times: one founder asks for terms, another says "after our board meeting", a third goes quiet. Without a tracker, nobody is sure whose move it is, and warm leads go cold. The client challenge asked for an agent that reads outreach email, works out where every conversation stands, and drafts the next follow-up.
+Growth lenders send a lot of first-touch outreach. Replies come back at different times: one founder asks for terms, another says "after our Series B", a third is out of office, a fourth refers you to their CFO. Without a tracker nobody is sure whose move it is, two teammates email the same company, and warm leads go cold. Claret's brief asked for an agent that reads the outreach mailbox, works out where every conversation stands, and drafts the next follow-up.
 
 ### What it does
-FollowUp reads a set of email threads and puts each one in a stage: we owe a reply, no reply yet, referred, bounced/out of office, warm (they asked to resume later), meeting booked, waiting, cold, or declined. Each stage shows the exact line from the thread that triggered it. For threads that need action, Claude drafts a short follow-up using only facts in the thread. A checker then flags any number or name in the draft that does not appear in the thread. The result is a report with Approve and Skip on each draft. Nothing is sent automatically.
+- **Status for every thread**, using Claret's seven statuses (awaiting reply, live, meeting booked, not now, referred, declined, bounced/out of office), each with the exact line from the thread that decided it.
+- **Next action and due date** from Claret's default rules: working days, England and Wales bank holidays, out-of-office return dates, revisit months ("around February"), and re-engaging a "not now" company when a later funding round or finance hire appears in the signals feed.
+- **Team view:** pipeline by owner, actions due today, and the 19 companies emailed by more than one teammate.
+- **Drafts:** on Claret's mailbox, 175 drafts in each sender's own greeting and sign-off, built only from facts in the thread (a re-engage draft cites the funding or hiring news that triggered it). In the general agent and the live demo, Claude writes the drafts and a checker flags any number or name not in the thread. A person approves or skips each draft. Nothing is sent automatically.
+- **Needs a human:** 12 threads with ambiguous replies that no rule covers are flagged for a person rather than guessed.
+- **Optional relationship graph (TuringDB):** for 125 stalled companies, the strongest warm-intro route through a teammate who knows one of the company's investors.
 
 ### How we built it
-Python, standard library only. Stages come from plain rules (regular expressions plus day counts), so they are fast, testable and explainable, and every stage carries a quoted evidence line. Drafts come from Claude via the Claude Code CLI in headless mode, run in parallel, with a template fallback when the model is unavailable. The fact checker compares numbers and capitalised words in the draft against the thread. Five tests cover the stages (including Referred, Bounced/OOO and the working-day rule), the evidence quotes, the checker and which threads get drafts. The demo uses six fictional threads.
+Python, standard library only for the core. Statuses come from plain, ordered rules (bounce and out of office first, then decline, referral, booked, not now, then who spoke last), so every decision is fast, testable and explainable. Claret's Microsoft Graph messages are grouped by conversationId, HTML is stripped and quoted replies are cut before classifying. Drafts come from Claude, in parallel, with a template fallback when the model is unavailable. The hosted demo runs on Modal. 12 tests run on every push with GitHub Actions.
+
+### Results
+- Claret's `score.py` on the 40 development labels: **40/40 status accuracy**, 40/40 due dates. The rules were tuned on these 40, so this is not an unbiased score.
+- To check for over-fitting we read the 210 unlabelled threads by hand and found 6 replies the rules misread (for example "is good for me, talk then" and "we've parked financing until Q1"). We fixed those rules and re-checked that the 40 dev labels still score 40/40. This is a manual review, not a score: the held-out score is the judges' number.
+- Status counts over all 250 threads: awaiting reply 105, live 45, not now 28, meeting booked 22, bounced/out of office 19, declined 18, referred 13.
+- A rule that only checks who sent the last message scores about 60% (Claret's README).
 
 ### Challenges we ran into
-Keeping the model from inventing terms. A follow-up to a lender's prospect is exactly where a made-up rate or covenant does damage, so we kept the model out of the stage decision, told it to say "we will send" rather than invent, and added a checker that flags anything not in the thread. Deciding the order of rules also mattered: a decline or a booked meeting has to win over "no reply in 18 days".
+Keeping the model away from the facts. A follow-up to a lender's prospect is where a made-up rate or covenant does damage, so the model never decides the status, it is told to say "we will send" rather than invent, and the checker flags anything not in the thread. Rule order also matters: a bounce, a decline or a booked meeting has to win over "no reply in 18 days".
 
 ### Accomplishments that we're proud of
-Every stage can be traced to a quoted line, and every draft is checked before a person sees it. It runs end to end with one command, with or without the model.
+Every status traces to a quoted line, every due date to a stated rule, and every draft is checked before a person sees it. One command runs the whole mailbox.
 
 ### What we learned
-Rules for the decision and a model for the wording is a good split for client work: the team can audit the first and edit the second.
+Rules for the decision and a model for the wording is a good split for client work: the team can audit the first and edit the second. A perfect score on the labels you tuned on means little until you read the threads you did not.
 
 ### What's next for FollowUp
-- Read-only Outlook and Gmail connector, so threads come straight from the inbox.
-- CRM sync: write the stage and next action back to the deal record.
-- Let the team add their own phrases, and learn stage rules from past threads.
-- Push approved drafts into the email client as drafts, never sent automatically.
+- Read-only Microsoft Graph connector, so threads come straight from the team's Outlook.
+- Write status and next action back to the CRM, which the brief notes is stale.
+- Drafts in each sender's own tone, learned from their sent mail.
+- Push approved drafts into Outlook as drafts, never sent automatically.
 
 ### Limits
-Built and tested on our own fictional threads, not yet on Claret's mailbox.json, so there is no score.py accuracy yet. Now covered: Referred and Bounced/OOO statuses and Claret's 7-working-day follow-up rule. Not yet covered: drafts in each sender's tone, and the team pipeline and conflicts views. These are the next steps. Stage rules are English regular expressions and will miss phrasing they do not list. The checker catches invented names and numbers, not every invented claim, so a person approves each draft. No email connector yet.
+Status rules are English phrase patterns and will miss phrasing they do not list. The checker catches invented names and numbers, not every invented claim, so a person approves each draft. Data is Claret's synthetic mailbox; no live inbox yet.
 
 ## Built with
-Python, Claude
+Python, Claude, Modal, TuringDB, GitHub Actions
+
+## Links
+- Repo: https://github.com/yonghwa11701-hash/followup-agent
+- Live demo: https://ai-work--followup-agent-web.us-east.modal.run
