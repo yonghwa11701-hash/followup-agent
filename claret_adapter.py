@@ -678,6 +678,19 @@ def _claude_draft(t, pred, style, base_draft, signal=None):
     return base_draft
 
 
+def _deferral_recall(t):
+    """Recall the prospect's own deferral, quoted from the thread, instead of inventing a reason."""
+    for m in reversed(t["messages"]):
+        if m["from"] != "them":
+            continue
+        for sent in re.split(r"(?<=[.!?])\s+", m["text"]):
+            if NOT_NOW.search(followup.norm(sent)):
+                quote = sent.strip().rstrip(".!")
+                when = date.fromisoformat(m["date"]).strftime("%-d %B")
+                return f"When you wrote on {when}, you said: \u201c{quote}.\u201d"
+    return "You mentioned coming back to this later."
+
+
 def draft_for(t, p, style, signal=None, warm_intro=None, use_claude=False):
     """Build a thread-aware, tone-matched draft + check it for unsupported facts."""
     gr, sg = style["greeting"], style["sign_off"]
@@ -699,7 +712,7 @@ def draft_for(t, p, style, signal=None, warm_intro=None, use_claude=False):
             body = f"Following up on my note of {when} regarding {topic}. Would a short call next week be useful to compare notes?"
     elif a == "re_engage" and signal:
         extra_ctx.append(signal["headline"])
-        body = f"Congratulations on the news — {signal['headline']}. When we spoke previously you mentioned revisiting debt after a milestone, so would now be a good moment for a brief call?"
+        body = f"Congratulations on the news: {signal['headline']}. " + _deferral_recall(t) + " Would now be a good moment for a brief call?"
     elif a == "retry_after_return":
         ret = (p.get("extracted") or {}).get("return_date")
         ret_str = f" (back {date.fromisoformat(ret).strftime('%-d %B')})" if ret else ""
