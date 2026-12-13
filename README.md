@@ -1,10 +1,10 @@
 # FollowUp
 
-FollowUp reads a deal team's outreach email threads, works out where each conversation stands, and drafts the next follow-up for a person to approve.
+FollowUp turns a lending team’s outreach inbox into a daily list of who needs a reply, when to follow up, and why. It was submitted to the Algosoup FDE Hackathon for Claret Capital Partners’ outreach challenge.
 
 **Live demo:** https://ai-work--followup-agent-web.us-east.modal.run (sample inbox, Claude drafts; paste your own fictional threads at the bottom).
 
-**Pitch deck:** https://ai-work--followup-agent-web.us-east.modal.run/pitch (script and Q&A in [PITCH.md](PITCH.md)) · **Team view on Claret's mailbox:** https://ai-work--followup-agent-web.us-east.modal.run/claret
+**Pitch deck:** https://ai-work--followup-agent-web.us-east.modal.run/pitch (script and Q&A in [PITCH.md](PITCH.md)) · **Team view:** https://ai-work--followup-agent-web.us-east.modal.run/claret · **Step-by-step replay:** https://ai-work--followup-agent-web.us-east.modal.run/agent · **3D graph:** https://ai-work--followup-agent-web.us-east.modal.run/3d
 
 ## Why
 
@@ -12,12 +12,12 @@ Deal teams send a lot of first-touch outreach. Replies arrive at different times
 
 ## How it works
 
-1. **Stage (rules, no model).** Each thread is placed in one stage: we owe a reply, no reply yet, referred, bounced/out of office, warm (they asked to resume later), meeting booked, waiting, cold, or declined. Every stage comes with the exact line from the thread that triggered it, so the person can see why.
-2. **Draft (Claude).** For threads that need action, Claude writes a short follow-up using only facts in the thread. If Claude is unavailable, a plain template is used instead, and the report says which one wrote it.
-3. **Check.** Every number and capitalised name in the draft is compared with the thread. Anything that does not appear in the thread is flagged, for example a rate or a colleague's name the model made up.
-4. **Approve.** The output is a report (`report.html`) with Approve and Skip buttons on each draft. Nothing is sent.
+1. **Read the conversation.** The Claret adapter groups messages by Outlook conversation ID, strips quoted replies, and looks up the company in the CRM export.
+2. **Decide what to do.** Ordered Python rules recognise replies, referrals, deferrals, meetings and out-of-office messages. Each dashboard row shows the status, a message excerpt, the next action and a due date. A return date, for example, schedules a reminder for the next working day.
+3. **Prepare a draft.** The separate sample inbox can ask Claude to draft up to six replies concurrently using a Python thread pool. The default Claret dashboard uses templates with each sender’s greeting and sign-off. The Claret command also offers optional Claude drafting. This application uses no custom GPU kernels.
+4. **Review.** The checker looks for unfamiliar names and numbers. It can miss a swapped currency or an unsupported promise. An owner reads the evidence and decides whether to use the draft. The app stages the decision locally.
 
-Stage rules in brief:
+The sample inbox uses the following stages. The Claret adapter uses the organizer’s seven categories.
 
 | Stage | Trigger |
 |---|---|
@@ -55,7 +55,7 @@ Offline run on the sample inbox, 13 December 2026:
 ```
 [We owe a reply] Priya Shah (Northgate Robotics): Reply owed by us: answer their question.
    draft: Hi Priya, thanks for your question. I will send that over today. Best, | flags: none
-[No reply yet] Tom Becker (Lumen Health): Nudge: 18 days since our last message.
+[No reply yet] Tom Becker (Lumen Health): Nudge: 12 working days since our last message.
    draft: Hi Tom, following up on my note about growth capital for Lumen. Is this worth a short call? Best, | flags: none
 [Warm: they asked to resume later] Oliver Grant (Stackline AI): Check back at the time they named.
    draft: Hi Oliver, following up on my note about debt alongside your seed. Is this worth a short call? Best, | flags: none
@@ -67,15 +67,15 @@ Offline run on the sample inbox, 13 December 2026:
 Wrote report.html
 ```
 
-With Claude switched on, the drafts use the thread's content. For example, Priya asked for typical terms and an example covenant package; the prompt tells Claude to say these will be sent, without inventing figures, and the checker flags any number that slips in anyway. Each report card shows the stage, the evidence line, the draft, any checker flags and which engine wrote it.
+The hosted sample showed four drafts labelled Claude across seven fictional conversations. Each card shows the stage, evidence, drafting engine and any checker flags. When Priya asks for typical terms and a sample covenant package, the suggested action is to reply to her question. The owner checks what they can promise before sending.
 
 ## Limits
 
 - The sample threads are fictional. No real people, companies or terms.
 - The stage rules are English regular expressions. They will miss phrasing they do not list (for example "ping me once the round closes") and do not handle other languages.
-- The checker catches invented names and numbers, not invented claims in plain words (for example a promise we cannot keep). The person approving is still the final check.
+- In a direct test, the checker flagged an unfamiliar 42% rate but accepted a change from £5.75m to $5.75m and the unsupported claim that a covenant had been signed.
 - Input is a JSON file. There is no Gmail or Outlook connector yet.
-- Approve and Skip only mark the card in the report; they do not save state between runs.
+- Approve and Skip mark the sample report in memory. The Claret dashboard stores approval decisions in the browser. Outlook draft creation and CRM write-back remain proposed integrations.
 
 ## Next steps
 
@@ -90,17 +90,31 @@ With Claude switched on, the drafts use the thread's content. For example, Priya
 python3 claret_adapter.py path/to/claret-outreach/mailbox.json claret_predictions.json   # statuses, actions, due dates, extracted fields, drafts, interactive dashboard
 python3 claret_adapter.py path/to/claret-outreach/mailbox.json claret_predictions.json --claude  # optional Claude drafting anchored on each sender's sent mail
 python3 path/to/claret-outreach/score.py claret_predictions.json                               # Claret's scorer
-open claret_dashboard.html    # standalone interactive app: My Actions Today, editable rules, Pipeline, Conflicts, Signals & Warm Intros, Digest & Metrics, CRM Sync
+open claret_dashboard.html    # standalone interactive app: Actions due, Team pipeline, Conflicts, Signals & intros, Weekly digest, CRM sync (with editable timing rules)
 open claret_3d.html           # who is talking to whom, in 3D (conflicts in red)
 ```
 
-Results and verified checks:
-- **Scoring on `labels_dev.json` (40 threads):** `40/40` status accuracy (`100.0%`, Macro F1 `1.000`), `40/40` default-rule due dates, and `40/40` exact `extracted` matches (`revisit_date`, `reactivation_signal`, `return_date`, `referred_contact`, `meeting`). Because the rules were tuned on these 40 threads, the 210 held-out threads remain the true test.
-- **Generalisation & OOO touch-counting audit (210 held-out threads):** fixed held-out phrasing misses (`sits with / copying`, `signed a facility with another lender / covered`, `is good for me / talk then`, `parked ... until Q1 / ping me then`), separated OOO auto-replies from human replies so older OOOs do not trigger false referrals or reset the 3-touch counter, and added quarter (`Q1`–`Q4`) parsing.
-- **Team features (`claret_dashboard.html`):** per-teammate profile selector across all 10 Ashbrook users, live-recomputed editable timing rules (working days + England & Wales bank holidays), 188 thread-aware drafts in each sender's own greeting/sign-off/tone with live JS fact-checking (`0` unsupported-name/number flags), 19 severity-ranked conflicts (`4` CRITICAL, `7` HIGH, `8` MEDIUM), 14 reactivated `not_now` leads, 140 native VC warm-intro routes, a copyable weekly digest + metrics, and an exportable CRM write-back diff (`84` stage updates, `154` stale contact dates, `62` owner mismatches, `11` unadded referred contacts, `3` duplicate-domain CRM merges).
-- `claret_predictions.json` covers all 250 threads. Claret's dataset is not included in this repo.
+### Verified results
 
-## Optional: relationship graph in TuringDB (added after the 12:15 deadline)
+The organizer supplied synthetic data for 13 December 2026. The archive contains 627 messages in 250 conversations across ten mailboxes. All 250 conversation IDs appear in the tagged predictions. Claret released labels for 40 examples. The rules were tuned on those examples, so accuracy on the other 210 is unknown.
+
+| Measure | Tagged submission | Later demo |
+|---|---:|---:|
+| Status, default action and due date, each on 40 labelled threads | 40/40 | 40/40 |
+| Actions due or overdue | 163 | 160 |
+| Of those, overdue | 103 | 96 |
+| Companies contacted by multiple teammates | 19 | 19 |
+| Deferred leads with a reason to re-engage | 13 | 14 |
+| Drafts in the Claret dashboard | 0 | 188 |
+| Tests passed locally | 12 | 19 |
+
+Claret’s scorer reported macro F1 of 1.000. It scores status accuracy and reports due dates separately. A direct comparison also matched all 40 default actions in both versions and all 40 structured extraction objects in the later demo. A review commit changed five unlabelled statuses and one additional due date. [Tagged submission](https://github.com/yonghwa11701-hash/followup-agent/tree/submitted-12-15) · [Review commit](https://github.com/yonghwa11701-hash/followup-agent/commit/07ea327)
+
+The later dashboard contains 182 sender-style templates and six introduction templates. Its browser checker reported zero flags across the 188 drafts. The Python checker flagged nine quoted day-of-month numbers, each supported by a dated message. Reviewers still need to check the meaning. The accompanying predictions include refreshed text for all 14 re-engagement drafts. [Prediction export](claret_predictions.json)
+
+The dashboard includes editable timing rules, a weekly digest and proposed CRM corrections covering 84 stages, 154 dates, 62 owner mismatches, 11 referred contacts and three duplicate-company merges. These are proposed changes to synthetic records.
+
+## Optional relationship graph in TuringDB
 
 ```bash
 pip install turingdb      # Business Source License 1.1 (source-available, not OSI open source)
@@ -108,4 +122,4 @@ python3 claret_graph.py path/to/claret-outreach   # writes claret_graph_results.
 python3 claret_adapter.py path/to/claret-outreach/mailbox.json predictions.json
 ```
 
-The graph holds teammates, companies, VC firms, who emailed whom, who invested in whom and which teammate knows which VC partner. Cypher queries find the 19 companies emailed by two or more teammates (matching the dashboard's own count) and, for 125 stalled companies, the strongest warm-intro route through an investor's partner. When `claret_graph_results.json` is present, each thread's next action carries a conflict or warm-intro note (69 threads). Statuses and due dates are unchanged. The version submitted at the deadline is tagged `submitted-12-15`.
+The TuringDB graph was added after submission. Its Cypher queries find 19 companies contacted by multiple teammates and possible introductions for 125 stalled companies. An introduction connects a teammate to a partner at one of the company’s investors. The dashboard’s broader introduction list has 140 entries. [Graph queries](claret_graph.py)
