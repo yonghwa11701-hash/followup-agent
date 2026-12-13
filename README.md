@@ -123,3 +123,12 @@ python3 claret_adapter.py path/to/claret-outreach/mailbox.json predictions.json
 ```
 
 The TuringDB graph was added after submission. Its Cypher queries find 19 companies contacted by multiple teammates and possible introductions for 125 stalled companies. An introduction connects a teammate to a partner at one of the company’s investors. The dashboard’s broader introduction list has 140 entries. [Graph queries](claret_graph.py)
+
+## License
+
+This repository's code is licensed under the [MIT License](LICENSE).
+
+- **Optional dependency:** `turingdb` (used only by the optional [claret_graph.py](claret_graph.py) script) is not bundled here and is licensed separately under Business Source License 1.1 (source-available, not OSI open source).
+- **Challenge data:** Claret Capital Partners' synthetic dataset (`claret-outreach`) is not included in this repository and remains subject to the hackathon organizer's terms.
+- **Use & review:** The sample threads in `sample_inbox.json` are fictional. The software is provided as-is; a human must review every draft against the source thread before sending.
+
