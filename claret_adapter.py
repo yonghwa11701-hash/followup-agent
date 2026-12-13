@@ -198,12 +198,35 @@ def next_action(status, t, ev):
     return "retry_after_return", max(add_wd(back, 1), TODAY) if back else TODAY
 
 
+def graph_hints():
+    """Conflicts and warm intros from claret_graph.py (TuringDB), if it has been run."""
+    g = __import__("pathlib").Path(__file__).with_name("claret_graph_results.json")
+    if not g.exists():
+        return {}, {}
+    r = json.loads(g.read_text())
+    conf = defaultdict(set)
+    for c in r.get("conflicts", []):
+        conf[_norm_name(c["c.name"])].update([c["a.name"], c["b.name"]])
+    warm = {_norm_name(w["c.name"]): w for w in r.get("warm_intros", [])}
+    return conf, warm
+
+
 def predict(mailbox):
     preds = {}
+    conf, warm = graph_hints()
     for t in threads(mailbox):
         status, ev = claret_status(t)
         action, due = next_action(status, t, ev)
-        preds[t["id"]] = {"status": status, "action": action, "due_date": due.isoformat(), "evidence": f'{ev["from"]} {ev["date"]}: {ev["text"][:200]}'}
+        names = {NAME_BY_DOMAIN.get(d) for d in t["_domains"]} - {None}
+        note = []
+        for n in names:
+            others = sorted(conf.get(n, set()) - {t["_owner"]})
+            if others and status not in ("declined",):
+                note.append(f"Conflict: also emailed by {', '.join(others)}. Agree one owner before chasing.")
+            w = warm.get(n)
+            if w and w["intro.name"] != t["_owner"] and (action in ("close_or_try_other_contact", "re_engage") or status == "not_now"):
+                note.append(f"Warm intro: ask {w['intro.name']}, who knows {w['k.partner']} at {w['v.name']} ({w['k.strength']}).")
+        preds[t["id"]] = {"status": status, "action": action, "due_date": due.isoformat(), "notes": note, "evidence": f'{ev["from"]} {ev["date"]}: {ev["text"][:200]}'}
     return preds
 
 
@@ -225,7 +248,7 @@ def dashboard(ts, preds, path):
     for t in ts:
         p = preds[t["id"]]
         if p["due_date"] <= TODAY.isoformat() and p["action"] not in ("close_and_suppress", "park_until"):
-            rows_today[t["_owner"]].append((p["due_date"], p["action"], t["subject"], p["evidence"]))
+            rows_today[t["_owner"]].append((p["due_date"], p["action"] + "".join(" — " + n for n in p.get("notes", [])), t["subject"], p["evidence"]))
     pipe = defaultdict(lambda: defaultdict(int))
     for t in ts:
         pipe[t["_owner"]][preds[t["id"]]["status"]] += 1
@@ -238,7 +261,18 @@ def dashboard(ts, preds, path):
     out += [f"<tr><td>{e(c)}</td><td>{e(', '.join(o))}</td></tr>" for c, o in sorted(conflicts(ts).items())]
     out.append("</table><h2>Team pipeline</h2><table><tr><th>Owner</th>" + "".join(f"<th>{s}</th>" for s in sts) + "</tr>")
     out += [f"<tr><td>{e(o)}</td>" + "".join(f"<td>{pipe[o][s] or ''}</td>" for s in sts) + "</tr>" for o in sorted(pipe)]
-    out.append("</table><h2>Actions due today or overdue, by person</h2>")
+    out.append("</table>")
+    g = __import__("pathlib").Path("claret_graph_results.json")
+    if g.exists():
+        w = json.loads(g.read_text()).get("warm_intros", [])
+        out.append(f"<h2>Warm intros for stalled threads ({len(w)}), from the TuringDB graph</h2>"
+                   "<small>A teammate who knows a partner at one of the company's investors. Strongest link first.</small>"
+                   "<table><tr><th>Company</th><th>Stuck with</th><th>Status</th><th>Ask</th><th>Partner</th><th>VC</th><th>Link</th></tr>")
+        out += [f"<tr><td>{e(r['c.name'])}</td><td>{e(r['me.name'])}</td><td>{e(r['e.status'])}</td><td>{e(r['intro.name'])}</td>"
+                f"<td>{e(r['k.partner'])}</td><td>{e(r['v.name'])}</td><td>{e(r['k.strength'])}</td></tr>"
+                for r in sorted(w, key=lambda r: ({'strong': 0, 'medium': 1, 'light': 2}.get(r['k.strength'], 3), r['c.name']))]
+        out.append("</table>")
+    out.append("<h2>Actions due today or overdue, by person</h2>")
     for o in sorted(rows_today):
         out.append(f"<h3>{e(o)} ({len(rows_today[o])})</h3><table><tr><th>Due</th><th>Action</th><th>Thread</th><th>Why</th></tr>")
         out += [f"<tr><td>{d}</td><td>{a}</td><td>{e(sj)}</td><td><small>{e(ev)}</small></td></tr>" for d, a, sj, ev in sorted(rows_today[o])]
