@@ -2,6 +2,8 @@
 
 FollowUp reads a deal team's outreach email threads, works out where each conversation stands, and drafts the next follow-up for a person to approve.
 
+**Live demo:** https://ai-work--followup-agent-web.us-east.modal.run (sample inbox, Claude drafts; paste your own fictional threads at the bottom).
+
 ## Why
 
 Deal teams send a lot of first-touch outreach. Replies arrive at different times, some people ask to talk "after the board meeting", some go quiet, and a few ask a direct question that sits unanswered. Without a tracker, warm leads go cold because nobody remembered whose move it was. FollowUp answers two questions for every thread: where does this stand, and what should we send next?
@@ -20,7 +22,7 @@ Stage rules in brief:
 | Declined | They wrote "not interested", "no thanks", "not a fit", "we'll pass" |
 | Meeting booked | They wrote "confirmed for", "calendar invite", "booked", "see you on" |
 | We owe a reply | The last message is theirs |
-| Warm: resume later | Their last message names a later time ("after our board meeting", "next quarter") |
+| Warm: resume later | Their latest message names a later time ("after our board meeting", "next quarter") |
 | Cold | 3 or more of our messages in a row with no reply |
 | No reply yet | 5 or more days since our last message |
 | Waiting | Less than 5 days since our last message |
@@ -29,14 +31,15 @@ The thresholds are `NUDGE_DAYS` and `MAX_NUDGES` at the top of `followup.py`.
 
 ## Quickstart
 
-Needs Python 3.9+ and no extra packages. Drafting with Claude needs the `claude` CLI installed and signed in.
+Needs Python 3.9+ and no extra packages. Drafting with Claude uses `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY` if set, otherwise the `claude` CLI if installed and signed in.
 
 ```bash
 python3 followup.py --today 2026-12-13              # stages + Claude drafts
 python3 followup.py --today 2026-12-13 --offline    # stages + template drafts, no model
 python3 followup.py my_inbox.json                   # your own threads, today's date
 open report.html                                    # review, approve or skip
-python3 -m pytest -q test_followup.py               # 4 tests
+python3 -m pytest -q test_followup.py               # 8 tests
+modal deploy modal_app.py                          # hosted demo (needs Modal Secret "openrouter")
 ```
 
 Input format (`sample_inbox.json`): a list of threads, each with `id`, `contact`, `company`, `subject` and `messages` (`from` = `me` or `them`, `date` as YYYY-MM-DD, `text`).

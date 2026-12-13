@@ -9,13 +9,14 @@ Design (reused from an earlier evidence-tracing agent):
 
 Usage: python3 followup.py [inbox.json] [--today YYYY-MM-DD] [--offline]
 """
-import json, re, subprocess, sys, html
+import json, os, re, subprocess, sys, html, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
 NUDGE_DAYS = 5      # chase if no movement for this many days
 MAX_NUDGES = 3      # after this many unanswered messages, stop and mark cold
+MODEL = os.environ.get("FOLLOWUP_MODEL", "claude-sonnet-5-5")
 
 DECLINE = re.compile(r"\b(not interested|no thanks|not a fit|we'll pass|we will pass)\b", re.I)
 BOOKED = re.compile(r"\b(confirmed for|calendar invite|booked|see you on)\b", re.I)
@@ -27,13 +28,20 @@ def d(s):
     return date.fromisoformat(s)
 
 
+def norm(text):
+    """Straight apostrophes so "we’ll pass" matches like "we'll pass"."""
+    return text.replace("\u2019", "'").replace("\u2018", "'")
+
+
 def quote(msg):
     return f'{msg["from"]} {msg["date"]}: "{msg["text"]}"'
 
 
 def stage(thread, today):
     """Return (stage, action, evidence, days_since_last). Pure rules, no model."""
-    msgs = thread["messages"]
+    msgs = thread.get("messages") or []
+    if not msgs:
+        return "Waiting", "Empty thread: nothing to act on.", "(no messages)", 0
     last = msgs[-1]
     days = (today - d(last["date"])).days
     theirs = [m for m in msgs if m["from"] == "them"]
@@ -43,15 +51,17 @@ def stage(thread, today):
             break
         trailing_mine += 1
 
-    for m in reversed(theirs):
-        if DECLINE.search(m["text"]):
-            return "Declined", "No follow-up. Log reason and revisit in 6 months.", quote(m), days
-        if BOOKED.search(m["text"]):
-            return "Meeting booked", "No chase. Send prep note before the meeting.", quote(m), days
+    # Only their latest message decides: an old "booked" or "no thanks" can be overtaken.
+    latest = theirs[-1] if theirs else None
+    lt = norm(latest["text"]) if latest else ""
+    if latest and DECLINE.search(lt):
+        return "Declined", "No follow-up. Log reason and revisit in 6 months.", quote(latest), days
+    if latest and BOOKED.search(lt):
+        return "Meeting booked", "No chase. Send prep note before the meeting.", quote(latest), days
     if last["from"] == "them":
-        act = "Reply owed by us: answer their question." if ASK.search(last["text"]) else "Reply owed by us."
+        act = "Reply owed by us: answer their question." if ASK.search(lt) else "Reply owed by us."
         return "Their move answered: we owe a reply", act, quote(last), days
-    if theirs and LATER.search(theirs[-1]["text"]):
+    if latest and LATER.search(lt):
         return "Warm: they asked to resume later", "Check back at the time they named.", quote(theirs[-1]), days
     if trailing_mine >= MAX_NUDGES:
         return "Cold", f"Stop chasing: {trailing_mine} messages with no reply.", quote(last), days
@@ -69,7 +79,7 @@ def template(thread, st):
         return f"Hi {first}, looking forward to our call. I will send a short agenda the day before. Best,"
     if st.startswith("Their move"):
         return f"Hi {first}, thanks for your question. I will send that over today. Best,"
-    return f"Hi {first}, following up on my note about {thread['subject'].lower()}. Is this worth a short call? Best,"
+    return f"Hi {first}, following up on my note about {thread['subject']}. Is this worth a short call? Best,"
 
 
 def draft(thread, st, action, offline):
@@ -81,7 +91,28 @@ def draft(thread, st, action, offline):
               f"Thread:\n{convo}\n\n"
               "Write ONLY the email body, under 90 words, warm and plain. Use only facts in the thread: "
               "do not invent numbers, dates, names, terms or attachments. If they asked for something we "
-              "don't have in the thread, say we will send it, without making it up. End with 'Best,'.")
+              "don't have in the thread, say we will send it, without making it up. Do not assume a meeting, "
+              "event or deadline mentioned in the thread has already happened. End with 'Best,'.")
+    key, orkey = os.environ.get("ANTHROPIC_API_KEY"), os.environ.get("OPENROUTER_API_KEY")
+    if key or orkey:  # hosted (Modal) path: Messages API over HTTP, no SDK needed
+        if key:
+            url, model, auth = "https://api.anthropic.com/v1/messages", MODEL, {"x-api-key": key}
+        else:
+            url, model, auth = ("https://openrouter.ai/api/v1/messages", "anthropic/" + MODEL.replace("-5-5", "-5.5"),
+                                {"authorization": f"Bearer {orkey}"})
+        try:
+            req = urllib.request.Request(
+                url,
+                data=json.dumps({"model": model, "max_tokens": 400,
+                                 "messages": [{"role": "user", "content": prompt}]}).encode(),
+                headers={**auth, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                out = "".join(b.get("text", "") for b in json.load(resp)["content"]).strip()
+            if out:
+                return out, "claude"
+        except Exception:
+            pass
+        return template(thread, st), "template (model unavailable)"
     try:
         r = subprocess.run(["claude", "-p", prompt, "--tools", ""], capture_output=True, text=True, timeout=120)
         out = r.stdout.strip()
@@ -96,35 +127,40 @@ ALLOWED = {"Hi", "Best", "Thanks", "Thank", "I", "We", "Our", "Looking", "Happy"
            "Is", "Just", "Following", "Please", "Let", "Hope", "Good", "As", "If", "In", "Do", "Could",
            "Can", "The", "This", "That", "It", "Any", "Here", "Glad", "Many", "Kind", "Regards", "Hello",
            "Dear", "Sure", "No", "Yes", "When", "Once", "How", "Also", "And", "So", "Since", "With", "Hey",
-           "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Series", "A", "Will", "You", "Your"}
+           "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Series", "A", "Will",
+           "You", "Your", "January", "February", "March", "April", "May", "June", "July", "August",
+           "September", "October", "November", "December", "Ahead", "Best", "Speak", "To", "Talk", "Warm"}
 
 
 def check(text, thread):
     """Flag numbers and capitalised names in the draft that never appear in the thread."""
     src = " ".join([thread["contact"], thread["company"], thread["subject"]] +
                    [m["text"] for m in thread["messages"]])
+    words = set(re.findall(r"[A-Za-z]+", src))
     flags = []
     for n in set(re.findall(r"\d[\d,.:%]*", text)):
-        if n.rstrip(".,") not in src:
+        n = n.rstrip(".,:")
+        if n and not re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d])", src):
             flags.append(f"number '{n}' not in thread")
     # Skip capitalised words that only start a sentence or line; check mid-sentence names.
     starts = set(re.findall(r"(?:^|[.!?:]\s+|\n\s*)([A-Z][a-zA-Z]+)", text))
     mid = set(re.findall(r"(?<![.!?:\n])\s([A-Z][a-zA-Z]+)\b", text))
     for w in sorted(mid | (set(re.findall(r"\b[A-Z][a-zA-Z]+\b", text)) - starts)):
-        if w not in ALLOWED and w not in src:
+        if w not in ALLOWED and w not in words:
             flags.append(f"name '{w}' not in thread")
     return sorted(flags)
 
 
 def run(inbox, today, offline=False):
-    threads = json.loads(Path(inbox).read_text())["threads"]
+    data = json.loads(Path(inbox).read_text()) if isinstance(inbox, (str, Path)) else inbox
+    threads = data["threads"] if isinstance(data, dict) else data
     rows = []
     for t in threads:
         st, action, ev, days = stage(t, today)
         rows.append({"id": t["id"], "contact": t["contact"], "company": t["company"], "subject": t["subject"],
                      "stage": st, "action": action, "evidence": ev, "days": days, "thread": t})
     todo = [r for r in rows if r["stage"] in NEEDS_DRAFT]
-    with ThreadPoolExecutor(6) as ex:
+    with ThreadPoolExecutor(max(1, min(6, len(todo)))) as ex:
         outs = list(ex.map(lambda r: draft(r["thread"], r["stage"], r["action"], offline), todo))
     for r, (txt, engine) in zip(todo, outs):
         r["draft"], r["engine"] = txt, engine

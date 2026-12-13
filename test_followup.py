@@ -32,3 +32,30 @@ def test_offline_run_drafts_only_actionable():
     rows = run("sample_inbox.json", TODAY, offline=True)
     drafted = {r["id"] for r in rows if "draft" in r}
     assert drafted == {"T1", "T2", "T4", "T6"}
+
+
+def _t(*msgs):
+    return {"id": "X", "contact": "Sam Lee", "company": "Acme", "subject": "Intro",
+            "messages": [{"from": f, "date": dt, "text": tx} for f, dt, tx in msgs]}
+
+
+def test_latest_message_decides_stage():
+    t = _t(("me", "2026-11-01", "Hi"), ("them", "2026-11-02", "Booked, see you on Monday."),
+           ("them", "2026-11-20", "Could we move it? Something came up."))
+    assert stage(t, TODAY)[0] == "Their move answered: we owe a reply"
+
+
+def test_curly_apostrophe_decline():
+    t = _t(("me", "2026-11-01", "Hi"), ("them", "2026-11-02", "Thanks, but we’ll pass for now."))
+    assert stage(t, TODAY)[0] == "Declined"
+
+
+def test_empty_thread_does_not_crash():
+    assert stage(_t(), TODAY)[0] == "Waiting"
+
+
+def test_checker_no_substring_or_month_false_flags():
+    t = _t(("them", "2026-11-02", "Samuel here, call on 17 December?"))
+    assert "name 'Sam' not in thread" not in check("Hi Sam, see you 17 December. Best,", t)  # contact name
+    assert check("Hi Sam, Al will join.", t) == ["name 'Al' not in thread"]
+    assert check("Hi Sam, at 7.", t) == ["number '7' not in thread"]
