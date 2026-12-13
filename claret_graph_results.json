@@ -1,0 +1,1226 @@
+{
+ "conflicts": [
+  {
+   "c.name": "Jasp",
+   "a.name": "Chloe Martin",
+   "b.name": "James Fairley"
+  },
+  {
+   "c.name": "Junis Pets",
+   "a.name": "Chloe Martin",
+   "b.name": "James Fairley"
+  },
+  {
+   "c.name": "Lumium",
+   "a.name": "Lukas Brenner",
+   "b.name": "Hannah Wu"
+  },
+  {
+   "c.name": "Pinear Motion",
+   "a.name": "Lukas Brenner",
+   "b.name": "Hannah Wu"
+  },
+  {
+   "c.name": "Isko",
+   "a.name": "Lukas Brenner",
+   "b.name": "Hannah Wu"
+  },
+  {
+   "c.name": "Caelly Clear",
+   "a.name": "Priya Raman",
+   "b.name": "James Fairley"
+  },
+  {
+   "c.name": "BIRCHAR ASSURE",
+   "a.name": "Tom Harrington",
+   "b.name": "Priya Raman"
+  },
+  {
+   "c.name": "Gildly",
+   "a.name": "Tom Harrington",
+   "b.name": "Chloe Martin"
+  },
+  {
+   "c.name": "Oakeio",
+   "a.name": "Sofia Lindqvist",
+   "b.name": "Hannah Wu"
+  },
+  {
+   "c.name": "Brynis Earth",
+   "a.name": "Sofia Lindqvist",
+   "b.name": "Hannah Wu"
+  },
+  {
+   "c.name": "Eskris AB",
+   "a.name": "Sofia Lindqvist",
+   "b.name": "James Fairley"
+  },
+  {
+   "c.name": "Delais Terra",
+   "a.name": "Sofia Lindqvist",
+   "b.name": "Hannah Wu"
+  },
+  {
+   "c.name": "Yewra",
+   "a.name": "Marcus Adeyemi",
+   "b.name": "Sofia Lindqvist"
+  },
+  {
+   "c.name": "Ferria Med",
+   "a.name": "Marcus Adeyemi",
+   "b.name": "Daniel Okafor"
+  },
+  {
+   "c.name": "Nettly GmbH",
+   "a.name": "Marcus Adeyemi",
+   "b.name": "Sofia Lindqvist"
+  },
+  {
+   "c.name": "Brynon Health",
+   "a.name": "Marcus Adeyemi",
+   "b.name": "Tom Harrington"
+  },
+  {
+   "c.name": "Lumily Terra",
+   "a.name": "Marcus Adeyemi",
+   "b.name": "Hannah Wu"
+  },
+  {
+   "c.name": "Lyro",
+   "a.name": "Eleanor Whitcombe",
+   "b.name": "Daniel Okafor"
+  },
+  {
+   "c.name": "Ivarar Clear",
+   "a.name": "Eleanor Whitcombe",
+   "b.name": "Priya Raman"
+  }
+ ],
+ "warm_intros": [
+  {
+   "c.name": "Albi",
+   "me.name": "Daniel Okafor",
+   "e.status": "not_now",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Albia",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Albiex",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Asteren Carbon",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "BIRCHAR ASSURE",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Sara Becker",
+   "v.name": "Tallis Bridge Capital",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Birchex Hire",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Braeon",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Brinar",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Brinly Cloud",
+   "me.name": "Tom Harrington",
+   "e.status": "not_now",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Brinon Grid",
+   "me.name": "Hannah Wu",
+   "e.status": "not_now",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Brynis Earth",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Brynon Health",
+   "me.name": "Tom Harrington",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Caelly Clear",
+   "me.name": "James Fairley",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Aleksander Kaur",
+   "v.name": "Northbeam Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Caelon",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Cindis",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Cobalt Vault",
+   "me.name": "James Fairley",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Corvio Data",
+   "me.name": "Eleanor Whitcombe",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Delaar",
+   "me.name": "Chloe Martin",
+   "e.status": "not_now",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Delais Terra",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Delara Energy",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Delphio Exchange",
+   "me.name": "Eleanor Whitcombe",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Dorron Carbon",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Duneex Sec",
+   "me.name": "Tom Harrington",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Duneum",
+   "me.name": "Eleanor Whitcombe",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Elarar",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Ember Hub",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Emberen Risk",
+   "me.name": "Priya Raman",
+   "e.status": "not_now",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Sara Becker",
+   "v.name": "Tallis Bridge Capital",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Emberia Clinic",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Aleksander Kaur",
+   "v.name": "Northbeam Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Emberio",
+   "me.name": "Chloe Martin",
+   "e.status": "not_now",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Emberum",
+   "me.name": "James Fairley",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Aleksander Kaur",
+   "v.name": "Northbeam Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Embra Machines",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Eskr",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Eskris AB",
+   "me.name": "James Fairley",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Falc",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Daan Haddad",
+   "v.name": "Quarry Hill Partners",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Falcum Base",
+   "me.name": "Tom Harrington",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Ferria Med",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Ferris Trust",
+   "me.name": "Tom Harrington",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Paula Novak",
+   "v.name": "Greyfriars Growth",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Fjoria Grid",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Chloe Martin",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Flint Risk",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Chloe Martin",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Flintar",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Flinto",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Flintum Med",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Gildly",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Gildo Grid",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Gildon Kitchen",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Gral",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Paula Novak",
+   "v.name": "Greyfriars Growth",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Gralis",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Simone Kowalski",
+   "v.name": "Ostrava Peak Ventures",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Halca Machines",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Hald",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Harriet Nielsen",
+   "v.name": "Northbeam Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Haldar",
+   "me.name": "Daniel Okafor",
+   "e.status": "not_now",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Leila Ahmed",
+   "v.name": "Lumen Ridge Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Haldo",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Hollinra Health",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "Chloe Martin",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Iskex Settle",
+   "me.name": "Eleanor Whitcombe",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Sara Becker",
+   "v.name": "Tallis Bridge Capital",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Isko",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Ivarex",
+   "me.name": "Tom Harrington",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Ivaro Pets",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Ivaron",
+   "me.name": "James Fairley",
+   "e.status": "not_now",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Jasp",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Jaspia Med",
+   "me.name": "Daniel Okafor",
+   "e.status": "not_now",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Leila Ahmed",
+   "v.name": "Lumen Ridge Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Jaspon",
+   "me.name": "Tom Harrington",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Junen Labs",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Junum",
+   "me.name": "Eleanor Whitcombe",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Aleksander Kaur",
+   "v.name": "Northbeam Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Kaelra",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Lark Materials",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Larka Cover",
+   "me.name": "Priya Raman",
+   "e.status": "not_now",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Leila Ahmed",
+   "v.name": "Lumen Ridge Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Larko",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Leila Ahmed",
+   "v.name": "Lumen Ridge Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Larkra",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Lumira Solar",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Lumium",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Lyren",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Sara Becker",
+   "v.name": "Tallis Bridge Capital",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Lyro",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Aleksander Kaur",
+   "v.name": "Northbeam Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Mernum Ops",
+   "me.name": "Tom Harrington",
+   "e.status": "not_now",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Mira",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Nettex Labs",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Nettly GmbH",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Netton Home",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Simone Kowalski",
+   "v.name": "Ostrava Peak Ventures",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Nyxa",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Oakeio",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Odelen",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Ostr Machines",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Ostron",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Tom Harrington",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Pellly",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Pinear Motion",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Pineex",
+   "me.name": "Chloe Martin",
+   "e.status": "not_now",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Pyrais Robotics",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Pyrao",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Quilla",
+   "me.name": "Lukas Brenner",
+   "e.status": "not_now",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Quor Vital",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Daan Haddad",
+   "v.name": "Quarry Hill Partners",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Quorly Carbon",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Leila Ahmed",
+   "v.name": "Lumen Ridge Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Ravel Health",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Rhunra",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Chloe Martin",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Rooken",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Sara Becker",
+   "v.name": "Tallis Bridge Capital",
+   "k.strength": "light"
+  },
+  {
+   "c.name": "Rookex",
+   "me.name": "Lukas Brenner",
+   "e.status": "not_now",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Rookis",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Rookum",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Sedgeen Therapeutics",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Sedgera",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Sylvex Market",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Sylvis Bio",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "not_now",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Tamr Cover",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Chloe Martin",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Tamren",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Tamrly Home",
+   "me.name": "James Fairley",
+   "e.status": "awaiting_reply",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Tessao Robotics",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Thornex",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Tirr Stack",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Valely",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Daan Haddad",
+   "v.name": "Quarry Hill Partners",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Vantar Grid",
+   "me.name": "Sofia Lindqvist",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Harriet Sorensen",
+   "v.name": "Sablewood Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Vernra Pay",
+   "me.name": "Eleanor Whitcombe",
+   "e.status": "awaiting_reply",
+   "intro.name": "Chloe Martin",
+   "k.partner": "Zofia Nyberg",
+   "v.name": "Ironleaf Capital",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Veyon Circular",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Leila Ahmed",
+   "v.name": "Lumen Ridge Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Veyum",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Leila Ahmed",
+   "v.name": "Lumen Ridge Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Wick Care",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Hannah Wu",
+   "k.partner": "Ivan Okonkwo",
+   "v.name": "Fenwick Row Ventures",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Wicko",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Wickra Market",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Wrenen",
+   "me.name": "Daniel Okafor",
+   "e.status": "awaiting_reply",
+   "intro.name": "Marcus Adeyemi",
+   "k.partner": "Daan Haddad",
+   "v.name": "Quarry Hill Partners",
+   "k.strength": "medium"
+  },
+  {
+   "c.name": "Wrenis",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Wylis Systems",
+   "me.name": "Hannah Wu",
+   "e.status": "awaiting_reply",
+   "intro.name": "Lukas Brenner",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Wylum Quantum",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Tom Harrington",
+   "k.partner": "Clara Bianchi",
+   "v.name": "Corvane Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Xelia Market",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Xelio Ops",
+   "me.name": "Daniel Okafor",
+   "e.status": "not_now",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Xelra Sentinel",
+   "me.name": "Tom Harrington",
+   "e.status": "awaiting_reply",
+   "intro.name": "Eleanor Whitcombe",
+   "k.partner": "Aleksander Becker",
+   "v.name": "Wildmere Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Xelum Pay",
+   "me.name": "James Fairley",
+   "e.status": "awaiting_reply",
+   "intro.name": "Priya Raman",
+   "k.partner": "Aleksander Kaur",
+   "v.name": "Northbeam Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Yewra",
+   "me.name": "Marcus Adeyemi",
+   "e.status": "not_now",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Zeph",
+   "me.name": "Chloe Martin",
+   "e.status": "awaiting_reply",
+   "intro.name": "James Fairley",
+   "k.partner": "Theo Duarte",
+   "v.name": "Oxbow Lane Ventures",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Zephis",
+   "me.name": "Lukas Brenner",
+   "e.status": "awaiting_reply",
+   "intro.name": "Sofia Lindqvist",
+   "k.partner": "Diego Duarte",
+   "v.name": "Kestrel Point Partners",
+   "k.strength": "strong"
+  },
+  {
+   "c.name": "Zephly",
+   "me.name": "Priya Raman",
+   "e.status": "awaiting_reply",
+   "intro.name": "Daniel Okafor",
+   "k.partner": "Camille Okonkwo",
+   "v.name": "Saltmarsh Ventures",
+   "k.strength": "strong"
+  }
+ ]
+}
