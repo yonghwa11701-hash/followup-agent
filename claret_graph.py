@@ -36,7 +36,21 @@ def build(folder, data_dir=None):
     mb = json.load(open(folder / "mailbox.json"))
     ts = ca.threads(mb)
     preds = ca.predict(mb)
-    by_domain = {c["domain"].lower(): c for c in companies if c.get("domain")}
+    by_domain = {}
+    canonical_companies = []
+    seen_domains = {}
+    for c in companies:
+        dom = (c.get("domain") or "").lower()
+        if dom and dom in seen_domains:
+            canon = seen_domains[dom]
+            canon["investor_ids"] = list(dict.fromkeys((canon.get("investor_ids") or []) + (c.get("investor_ids") or [])))
+            continue
+        copy_c = dict(c)
+        canonical_companies.append(copy_c)
+        if dom:
+            seen_domains[dom] = copy_c
+            by_domain[dom] = copy_c
+    companies = canonical_companies
 
     db = TuringDB(type="embedded", data_dir=data_dir or tempfile.mkdtemp(prefix="claret-tdb-"))
     db.create_graph("claret")
