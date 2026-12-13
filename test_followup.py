@@ -1,0 +1,34 @@
+from datetime import date
+import json
+from followup import stage, check, run
+
+TODAY = date(2026, 12, 13)
+T = {t["id"]: t for t in json.load(open("sample_inbox.json"))["threads"]}
+
+
+def test_stages():
+    assert stage(T["T1"], TODAY)[0] == "Their move answered: we owe a reply"
+    assert stage(T["T2"], TODAY)[0] == "No reply yet"
+    assert stage(T["T3"], TODAY)[0] == "Cold"
+    assert stage(T["T4"], TODAY)[0] == "Meeting booked"
+    assert stage(T["T5"], TODAY)[0] == "Declined"
+    assert stage(T["T6"], TODAY)[0] == "Warm: they asked to resume later"
+
+
+def test_evidence_is_a_real_quote():
+    for t in T.values():
+        ev = stage(t, TODAY)[2]
+        assert any(m["text"] in ev for m in t["messages"])
+
+
+def test_checker_flags_invented_facts():
+    flags = check("Hi Priya, our rate is 9.5% and Sarah will join.", T["T1"])
+    assert "number '9.5%' not in thread" in flags
+    assert "name 'Sarah' not in thread" in flags
+    assert check("Hi Priya, thanks for your question. Best,", T["T1"]) == []
+
+
+def test_offline_run_drafts_only_actionable():
+    rows = run("sample_inbox.json", TODAY, offline=True)
+    drafted = {r["id"] for r in rows if "draft" in r}
+    assert drafted == {"T1", "T2", "T4", "T6"}

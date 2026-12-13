@@ -1,0 +1,36 @@
+{
+  "note": "Fictional outreach threads for the demo. No real people or companies.",
+  "threads": [
+    {"id": "T1", "contact": "Priya Shah", "company": "Northgate Robotics", "subject": "Venture debt for your Series A extension",
+     "messages": [
+      {"from": "me", "date": "2026-11-20", "text": "Hi Priya, congratulations on the Series A. We provide venture debt alongside equity rounds and would love to share how it could extend your runway. Would a 20-minute call work?"},
+      {"from": "them", "date": "2026-11-24", "text": "Thanks for reaching out. Timing is interesting as we are planning a hardware build-out. Could you send over typical terms and an example covenant package?"}
+     ]},
+    {"id": "T2", "contact": "Tom Becker", "company": "Lumen Health", "subject": "Growth capital for Lumen",
+     "messages": [
+      {"from": "me", "date": "2026-11-25", "text": "Hi Tom, we back growth-stage healthtech with non-dilutive capital. Open to a quick intro call?"}
+     ]},
+    {"id": "T3", "contact": "Ana Costa", "company": "Brightline Energy", "subject": "Following up: debt facility",
+     "messages": [
+      {"from": "me", "date": "2026-10-28", "text": "Hi Ana, sharing a short note on how a debt facility could fund your next two projects."},
+      {"from": "me", "date": "2026-11-06", "text": "Hi Ana, just bumping this in case it got buried."},
+      {"from": "me", "date": "2026-11-18", "text": "Hi Ana, one last nudge. Happy to send a one-page summary instead of a call."}
+     ]},
+    {"id": "T4", "contact": "James Okafor", "company": "Fernway Logistics", "subject": "Intro call",
+     "messages": [
+      {"from": "me", "date": "2026-12-01", "text": "Hi James, would you be open to a call next week about financing your fleet expansion?"},
+      {"from": "them", "date": "2026-12-02", "text": "Yes, happy to. Confirmed for Thursday 17 December at 10:00, calendar invite sent."}
+     ]},
+    {"id": "T5", "contact": "Mei Lin", "company": "Quarry Bio", "subject": "Capital for Quarry Bio",
+     "messages": [
+      {"from": "me", "date": "2026-11-10", "text": "Hi Mei, we finance life-science companies between equity rounds. Worth a conversation?"},
+      {"from": "them", "date": "2026-11-12", "text": "Thanks, but we are not interested at this stage. We have just closed our round."}
+     ]},
+    {"id": "T6", "contact": "Oliver Grant", "company": "Stackline AI", "subject": "Debt alongside your seed",
+     "messages": [
+      {"from": "me", "date": "2026-11-16", "text": "Hi Oliver, we help AI companies extend runway with venture debt. Interested in a quick chat?"},
+      {"from": "them", "date": "2026-11-17", "text": "Sounds useful. Let us pick this up after our board meeting in early December."},
+      {"from": "me", "date": "2026-11-17", "text": "Great, I will check back after your board meeting."}
+     ]}
+  ]
+}
