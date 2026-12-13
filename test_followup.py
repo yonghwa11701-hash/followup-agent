@@ -7,7 +7,7 @@ T = {t["id"]: t for t in json.load(open("sample_inbox.json"))["threads"]}
 
 
 def test_stages():
-    assert stage(T["T1"], TODAY)[0] == "Their move answered: we owe a reply"
+    assert stage(T["T1"], TODAY)[0] == "We owe a reply"
     assert stage(T["T2"], TODAY)[0] == "No reply yet"
     assert stage(T["T3"], TODAY)[0] == "Cold"
     assert stage(T["T4"], TODAY)[0] == "Meeting booked"
@@ -42,7 +42,7 @@ def _t(*msgs):
 def test_latest_message_decides_stage():
     t = _t(("me", "2026-11-01", "Hi"), ("them", "2026-11-02", "Booked, see you on Monday."),
            ("them", "2026-11-20", "Could we move it? Something came up."))
-    assert stage(t, TODAY)[0] == "Their move answered: we owe a reply"
+    assert stage(t, TODAY)[0] == "We owe a reply"
 
 
 def test_curly_apostrophe_decline():
@@ -59,3 +59,23 @@ def test_checker_no_substring_or_month_false_flags():
     assert "name 'Sam' not in thread" not in check("Hi Sam, see you 17 December. Best,", t)  # contact name
     assert check("Hi Sam, Al will join.", t) == ["name 'Al' not in thread"]
     assert check("Hi Sam, at 7.", t) == ["number '7' not in thread"]
+
+
+def test_later_phrasings_are_warm():
+    for txt in ["Let's revisit in spring.", "Busy now, circle back next month?", "Try us again in Q2.",
+                "Reach out again after my holiday."]:
+        t = _t(("me", "2026-11-01", "Hi"), ("them", "2026-11-02", txt), ("me", "2026-11-03", "Will do, thanks."))
+        assert stage(t, TODAY)[0] == "Warm: they asked to resume later", txt
+
+
+def test_plain_nudge_not_warm():
+    t = _t(("me", "2026-11-01", "Hi, worth a call?"), ("them", "2026-11-02", "Maybe, what do you offer?"),
+           ("me", "2026-11-03", "Here is a summary."))
+    assert stage(t, TODAY)[0] == "No reply yet"
+
+
+def test_each_stage_gets_its_own_template():
+    from followup import template
+    assert "your question" in template(T["T1"], "We owe a reply")
+    assert "agenda" in template(T["T4"], "Meeting booked")
+    assert "following up" in template(T["T2"], "No reply yet")

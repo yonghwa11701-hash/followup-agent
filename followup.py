@@ -20,7 +20,10 @@ MODEL = os.environ.get("FOLLOWUP_MODEL", "claude-sonnet-5-5")
 
 DECLINE = re.compile(r"\b(not interested|no thanks|not a fit|we'll pass|we will pass)\b", re.I)
 BOOKED = re.compile(r"\b(confirmed for|calendar invite|booked|see you on)\b", re.I)
-LATER = re.compile(r"\b(after (our|the) [a-z ]+|pick this up|in early [A-Z][a-z]+|next quarter|in the new year)\b", re.I)
+LATER = re.compile(r"\b(after (our|the|my) [a-z ]+|pick this up|revisit|circle back|reach out again|"
+                   r"(in )?(early|mid|late) [A-Z][a-z]+|next (week|month|quarter|year)|in the new year|"
+                   r"in (the )?(spring|summer|autumn|fall|winter|january|february|march|april|may|june|july|"
+                   r"august|september|october|november|december|q[1-4]))\b", re.I)
 ASK = re.compile(r"\?|\b(could you|can you|please send|send over)\b", re.I)
 
 
@@ -60,7 +63,7 @@ def stage(thread, today):
         return "Meeting booked", "No chase. Send prep note before the meeting.", quote(latest), days
     if last["from"] == "them":
         act = "Reply owed by us: answer their question." if ASK.search(lt) else "Reply owed by us."
-        return "Their move answered: we owe a reply", act, quote(last), days
+        return "We owe a reply", act, quote(last), days
     if latest and LATER.search(lt):
         return "Warm: they asked to resume later", "Check back at the time they named.", quote(theirs[-1]), days
     if trailing_mine >= MAX_NUDGES:
@@ -70,16 +73,16 @@ def stage(thread, today):
     return "Waiting", f"Too soon to chase ({days} days).", quote(last), days
 
 
-NEEDS_DRAFT = {"Their move answered: we owe a reply", "Warm: they asked to resume later", "No reply yet", "Meeting booked"}
+NEEDS_DRAFT = {"We owe a reply", "Warm: they asked to resume later", "No reply yet", "Meeting booked"}
 
 
 def template(thread, st):
     first = thread["contact"].split()[0]
     if st == "Meeting booked":
         return f"Hi {first}, looking forward to our call. I will send a short agenda the day before. Best,"
-    if st.startswith("Their move"):
+    if st == "We owe a reply":
         return f"Hi {first}, thanks for your question. I will send that over today. Best,"
-    return f"Hi {first}, following up on my note about {thread['subject']}. Is this worth a short call? Best,"
+    return f"Hi {first}, following up on my note about {thread['subject'][:1].lower() + thread['subject'][1:]}. Is this worth a short call? Best,"
 
 
 def draft(thread, st, action, offline):
@@ -165,7 +168,7 @@ def run(inbox, today, offline=False):
     for r, (txt, engine) in zip(todo, outs):
         r["draft"], r["engine"] = txt, engine
         r["flags"] = check(txt, r["thread"])
-    order = {"Their move answered: we owe a reply": 0, "No reply yet": 1, "Warm: they asked to resume later": 2,
+    order = {"We owe a reply": 0, "No reply yet": 1, "Warm: they asked to resume later": 2,
              "Meeting booked": 3, "Waiting": 4, "Cold": 5, "Declined": 6}
     rows.sort(key=lambda r: order.get(r["stage"], 9))
     return rows

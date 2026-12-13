@@ -22,7 +22,7 @@ Stage rules in brief:
 | Declined | They wrote "not interested", "no thanks", "not a fit", "we'll pass" |
 | Meeting booked | They wrote "confirmed for", "calendar invite", "booked", "see you on" |
 | We owe a reply | The last message is theirs |
-| Warm: resume later | Their latest message names a later time ("after our board meeting", "next quarter") |
+| Warm: resume later | Their latest message names a later time ("after our board meeting", "next quarter", "revisit in spring") |
 | Cold | 3 or more of our messages in a row with no reply |
 | No reply yet | 5 or more days since our last message |
 | Waiting | Less than 5 days since our last message |
@@ -38,7 +38,7 @@ python3 followup.py --today 2026-12-13              # stages + Claude drafts
 python3 followup.py --today 2026-12-13 --offline    # stages + template drafts, no model
 python3 followup.py my_inbox.json                   # your own threads, today's date
 open report.html                                    # review, approve or skip
-python3 -m pytest -q test_followup.py               # 8 tests
+python3 -m pytest -q test_followup.py               # 11 tests
 modal deploy modal_app.py                          # hosted demo (needs Modal Secret "openrouter")
 ```
 
@@ -49,10 +49,10 @@ Input format (`sample_inbox.json`): a list of threads, each with `id`, `contact`
 Offline run on the sample inbox, 13 December 2026:
 
 ```
-[Their move answered: we owe a reply] Priya Shah (Northgate Robotics): Reply owed by us: answer their question.
+[We owe a reply] Priya Shah (Northgate Robotics): Reply owed by us: answer their question.
    draft: Hi Priya, thanks for your question. I will send that over today. Best, | flags: none
 [No reply yet] Tom Becker (Lumen Health): Nudge: 18 days since our last message.
-   draft: Hi Tom, following up on my note about growth capital for lumen. Is this worth a short call? Best, | flags: none
+   draft: Hi Tom, following up on my note about growth capital for Lumen. Is this worth a short call? Best, | flags: none
 [Warm: they asked to resume later] Oliver Grant (Stackline AI): Check back at the time they named.
    draft: Hi Oliver, following up on my note about debt alongside your seed. Is this worth a short call? Best, | flags: none
 [Meeting booked] James Okafor (Fernway Logistics): No chase. Send prep note before the meeting.
@@ -67,7 +67,7 @@ With Claude switched on, the drafts use the thread's content (for example, Priya
 ## Limits
 
 - The sample threads are fictional. No real people, companies or terms.
-- The stage rules are English regular expressions. They will miss phrasing they do not list (for example "let's revisit in spring") and do not handle other languages.
+- The stage rules are English regular expressions. They will miss phrasing they do not list (for example "ping me once the round closes") and do not handle other languages.
 - The checker catches invented names and numbers, not invented claims in plain words (for example a promise we cannot keep). The person approving is still the final check.
 - Input is a JSON file. There is no Gmail or Outlook connector yet.
 - Approve and Skip only mark the card in the report; they do not save state between runs.
