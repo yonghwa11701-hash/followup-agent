@@ -3,25 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FollowUp · Ashbrook Growth Capital (Claret Track)</title>
+<title>FollowUp · Outreach follow-ups</title>
 <style>
   :root {
-    --bg: #fafaf9;
+    --bg: #f6f7f9;
     --surface: #ffffff;
-    --border: #e7e5e4;
-    --border-strong: #d6d3d1;
-    --text: #1c1917;
-    --muted: #57534e;
-    --subtle: #78716c;
-    --accent: #7c1d32;
-    --accent-hover: #631627;
-    --accent-soft: #fdf2f4;
+    --border: #e0e3e7;
+    --border-strong: #d4d7de;
+    --text: #1c2638;
+    --muted: #606b7a;
+    --subtle: #7b8594;
+    --accent: #eb511a;
+    --accent-hover: #b73808;
+    --accent-soft: #fff2e9;
+    --ink: #1c2638;
+    --slate: #485a70;
+    --soft-bg: #f1f3f6;
     --ok: #166534;
     --ok-bg: #f0fdf4;
     --warn: #92400e;
     --warn-bg: #fffbeb;
-    --crit: #991b1b;
-    --crit-bg: #fef2f2;
+    --crit: #b73808;
+    --crit-bg: #fff2e9;
     --info: #1e40af;
     --info-bg: #eff6ff;
   }
@@ -30,58 +33,103 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font: 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
-  header {
-    display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between;
-    padding-bottom: 1rem; border-bottom: 1px solid var(--border);
-  }
-  .brand-kicker {
-    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: .2rem;
-  }
-  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-  .subtitle { color: var(--muted); font-size: 13px; margin-top: .2rem; }
-  .profile-box { display: flex; flex-direction: column; gap: .25rem; min-width: 260px; }
-  .profile-box label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .wrap { width: min(94%, 1530px); margin: 0 auto; }
+  h1, h2, h3, .brand { font-weight: 650; line-height: 1.25; letter-spacing: -.035em; margin: 0; }
+  h1 { font-size: clamp(26px, 2.15vw, 35px); }
+  h2 { font-size: 19px; }
+  .icon { height: 18px; width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: middle; }
+  header.top { background: #fff; border-bottom: 1px solid var(--border); }
+  .nav { height: 68px; display: flex; align-items: center; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 6px; font-size: 24px; letter-spacing: -1.05px; }
+  .navLabel { font-size: 14px; color: var(--muted); border-left: 1px solid var(--border-strong); padding-left: 16px; }
+  .spacer { flex: 1; }
+  .textBtn { appearance: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); }
+  .company { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 550; }
+  .company .icon { color: var(--muted); }
+  .demo { font-size: 12px; font-weight: 550; background: var(--soft-bg); color: #4b5666; padding: 4px 9px; border-radius: 6px; }
   select, input[type="number"], input[type="text"], textarea {
     font: inherit; color: var(--text); background: var(--surface);
-    border: 1px solid var(--border-strong); border-radius: 6px; padding: .42rem .65rem;
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: .42rem .65rem;
   }
-  select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
-  .profile-meta { font-size: 12px; color: var(--subtle); min-height: 18px; }
-
-  .kpis {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .75rem;
-    margin: 1rem 0 1.25rem;
-  }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: .75rem .9rem;
-  }
-  .kpi-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  select:focus, input:focus, textarea:focus { outline: 3px solid #f98b57; outline-offset: 1px; border-color: var(--accent); }
+  .navSelect { font-size: 13px; padding: .35rem .55rem; max-width: 230px; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 420px); gap: 22px; margin: 26px 0 22px; }
+  #overview, aside { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .intro { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 7px 18px; color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .meta span { display: inline-flex; align-items: center; gap: 7px; }
+  .profile-meta { font-size: 12.5px; color: var(--subtle); min-height: 18px; margin-top: 4px; }
+  .toggle { display: inline-flex; background: var(--soft-bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; width: max-content; }
+  .toggle button { appearance: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 550; color: var(--slate); padding: 7px 16px; border-radius: 7px; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .box { background: #fff; border: 1px solid var(--border); border-radius: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); padding: 20px 0; }
+  .kpi { padding: 2px 26px; border-left: 1px solid var(--border); }
+  .kpi:first-child { border-left: 0; }
+  .kpi-lbl { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 550; color: var(--slate); }
+  .kpi-val { font-size: clamp(34px, 3vw, 46px); font-weight: 650; letter-spacing: -.04em; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .kpi-val.accent { color: var(--accent); }
-  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: .1rem; }
-
-  nav.tabs {
-    display: flex; flex-wrap: wrap; gap: .35rem; border-bottom: 1px solid var(--border);
-    margin-bottom: 1.25rem;
-  }
+  .kpi-sub { font-size: 12.5px; color: var(--muted); }
+  .map { padding: 20px 26px 0; }
+  .mapHead { display: flex; align-items: center; gap: 12px; }
+  .mapHead h2 { flex: 1; }
+  .plot { background-image: radial-gradient(#d9dde3 1px, transparent 1px); background-size: 14px 14px; margin: 10px -26px 0; padding: 0 26px; }
+  #flow { width: 100%; height: auto; display: block; }
+  #flow text { font: 600 13px Inter, -apple-system, sans-serif; fill: var(--ink); }
+  #flow .colHead { font-size: 16px; font-weight: 550; fill: var(--slate); }
+  #flow .colNum { font-size: 22px; font-weight: 650; }
+  #flow .node { cursor: pointer; }
+  #flow .node:hover rect { stroke: var(--accent); }
+  #flow .node.sel rect { stroke: var(--accent); stroke-width: 2; }
+  #flow .node.sel circle { stroke: var(--accent); stroke-width: 3; }
+  .legend { display: flex; align-items: center; gap: 18px; font-size: 13px; color: var(--slate); padding: 12px 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend b { width: 9px; height: 9px; border-radius: 50%; background: var(--slate); display: inline-block; }
+  .legend b.hot { background: var(--accent); }
+  .legend small { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .caption { border-top: 1px solid var(--border); margin: 0 -26px; padding: 13px 26px; font-size: 14px; color: var(--ink); background: #fafbfc; border-radius: 0 0 14px 14px; }
+  .askCard { padding: 22px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .askHead { display: flex; justify-content: space-between; align-items: center; }
+  .askCard textarea { width: 100%; min-height: 108px; resize: vertical; font-size: 15px; line-height: 1.5; padding: 14px 16px; border-radius: 10px; }
+  .askCard h3 { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; }
+  .example { appearance: none; font: inherit; font-size: 14px; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--ink); }
+  .example:hover { background: var(--soft-bg); }
+  .example.on { background: var(--accent-soft); border-color: #f7c3a8; color: var(--accent-hover); }
+  .runRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bigBtn { appearance: none; font: inherit; font-size: 15px; font-weight: 600; border-radius: 10px; padding: 12px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; }
+  .bigBtn.primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .bigBtn.primary:hover { background: var(--accent-hover); }
+  .bigBtn.ghost { background: #fff; color: var(--muted); border: 1px solid var(--border); cursor: default; }
+  .askNote { font-size: 13px; color: var(--slate); }
+  .answer { font-size: 14px; background: #fafbfc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .answer ol { margin: 6px 0 0; padding-left: 18px; }
+  .teamCard { padding: 20px 26px; }
+  .teamRow { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14px; cursor: pointer; }
+  .teamRow:first-of-type { border-top: 0; }
+  .teamRow:hover .tName { color: var(--accent); }
+  .teamRow.sel .tName { color: var(--accent); font-weight: 650; }
+  .tName { font-weight: 550; }
+  .tOffice { color: var(--muted); font-size: 12.5px; }
+  .tDue { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .tDue.hot { color: var(--accent); }
+  .bar { height: 6px; width: 70px; background: var(--soft-bg); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .findings { margin-bottom: 40px; }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 4px 26px; border-bottom: 1px solid var(--border); padding: 0 26px; }
   .tab {
-    appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent;
-    padding: .6rem .9rem; font: inherit; font-weight: 600; color: var(--muted);
-    cursor: pointer; border-radius: 6px 6px 0 0; display: inline-flex; align-items: center; gap: .4rem;
+    appearance: none; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+    padding: 18px 0 14px; font: inherit; font-size: 17px; font-weight: 550; color: var(--slate);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
   }
-  .tab:hover { color: var(--text); background: #f5f5f4; }
-  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
-  .tab-count {
-    font-size: 11px; font-weight: 600; padding: .08rem .42rem; border-radius: 999px;
-    background: #f5f5f4; color: var(--muted); font-variant-numeric: tabular-nums;
-  }
-  .tab.active .tab-count { background: var(--accent-soft); color: var(--accent); }
-
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .tab-count { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: var(--soft-bg); color: var(--slate); font-variant-numeric: tabular-nums; }
+  .panels { padding: 22px 26px 26px; }
+  @media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); row-gap: 18px; } .navLabel { display: none; } }
   .panel { display: none; }
   .panel.active { display: block; }
 
@@ -106,7 +154,7 @@
 
   .btn {
     appearance: none; border: 1px solid var(--border-strong); background: var(--surface);
-    color: var(--text); border-radius: 6px; padding: .42rem .8rem; font: 13px/1.2 inherit; font-weight: 600;
+    color: var(--text); border-radius: 8px; padding: .45rem .85rem; font: 13px/1.2 inherit; font-weight: 600;
     cursor: pointer; display: inline-flex; align-items: center; gap: .35rem;
   }
   .btn:hover { background: #f5f5f4; }
@@ -116,8 +164,8 @@
   .btn-sm { padding: .3rem .62rem; font-size: 12px; }
 
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: 1rem 1.1rem; margin-bottom: .75rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1rem 1.2rem; margin-bottom: .75rem;
   }
   .card.approved { border-left: 4px solid var(--ok); background: #fcfefd; }
   .card.skipped { opacity: .55; }
@@ -196,24 +244,65 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <div class="brand-kicker">FollowUp · Claret Capital Track</div>
-      <h1>Ashbrook Growth Capital — Outreach Command</h1>
-      <div class="subtitle" id="subLine">Loading mailbox state…</div>
-    </div>
-    <div class="profile-box">
-      <label for="ownerSelect">Active Teammate View</label>
-      <select id="ownerSelect"></select>
-      <div class="profile-meta" id="ownerMeta"></div>
-    </div>
-  </header>
+<header class="top"><div class="wrap nav">
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><g fill="none" stroke="#ed531c" stroke-width="4.4" stroke-linecap="round"><path d="M6 18h17"/><path d="M17 9l9 9-9 9"/></g><circle cx="30" cy="18" r="3.6" fill="#ed531c"/></svg>FollowUp</div>
+  <span class="navLabel">Every thread in the team's inbox. Here is who to chase today.</span>
+  <div class="spacer"></div>
+  <button class="textBtn" id="jumpBtn" type="button">Review actions ↓</button>
+  <span class="company"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>Ashbrook Growth Capital</span>
+  <span class="demo">Demo data</span>
+  <select id="ownerSelect" class="navSelect" aria-label="Whose mailbox to show"></select>
+</div></header>
+<main class="wrap">
+  <div class="workspace">
+    <section id="overview" aria-label="Outreach overview">
+      <div class="intro">
+        <div>
+          <h1>Outreach follow-ups</h1>
+          <div class="meta">
+            <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 13h5l1 3h4l1-3h5"/></svg><b id="mailboxCount" style="font-weight:500"></b></span>
+            <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span id="subLine">Loading…</span></span>
+          </div>
+          <div class="profile-meta" id="ownerMeta"></div>
+        </div>
+      </div>
+      <section class="box kpis" id="kpiStrip" aria-label="Key numbers"></section>
+      <section class="box map" aria-label="Pipeline map">
+        <div class="mapHead">
+          <h2>Pipeline map</h2>
+          <div class="toggle" role="group" aria-label="Map view">
+            <button type="button" id="mapAll" aria-pressed="true">All threads</button>
+            <button type="button" id="mapDue" aria-pressed="false">Due now</button>
+          </div>
+        </div>
+        <div class="plot"><svg id="flow" viewBox="0 0 900 470" role="group" aria-label="Threads flowing from mailbox to status to next action to when it is due"></svg></div>
+        <div class="legend"><span><b></b>Not due yet</span><span><b class="hot"></b>Due today or overdue</span><small>Threads by due date</small></div>
+        <div class="caption" id="caption">Select a mailbox, status or action to filter the queue below.</div>
+      </section>
+    </section>
+    <aside>
+      <section class="box askCard" aria-label="Ask the agent">
+        <div class="askHead"><h2>Ask the agent</h2><button class="textBtn" id="askClear" type="button" style="font-weight:500;color:var(--muted)">Clear</button></div>
+        <textarea id="askText" aria-label="Question for the agent">Who on the team should be chased today, and what should we say?</textarea>
+        <h3>Try an example</h3>
+        <div class="examples" id="askExamples"></div>
+        <div class="runRow">
+          <button class="bigBtn primary" id="askRun" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#fff"/></svg>Show answer</button>
+          <button class="bigBtn ghost" type="button" disabled title="Needs read-only Microsoft Graph access"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Run live</button>
+        </div>
+        <div class="askNote">Answers use the saved mailbox snapshot. Live runs need read-only access to the team's mailboxes. Nothing is ever sent automatically.</div>
+        <div class="answer" id="askAnswer" hidden></div>
+      </section>
+      <section class="box teamCard" aria-label="Team mailboxes">
+        <div class="askHead" style="margin-bottom:8px"><h2>Team mailboxes</h2><small style="color:var(--muted);font-size:13px">due now</small></div>
+        <div id="teamList"></div>
+      </section>
+    </aside>
+  </div>
 
-  <section class="kpis" id="kpiStrip"></section>
-
+  <section class="box findings" id="findings" aria-label="Actions">
   <nav class="tabs" id="tabBar"></nav>
-
+  <div class="panels">
   <section class="panel active" id="panel-today">
     <div class="rules-bar" id="rulesBar">
       <div class="rules-title">Editable Timing Rules (recomputes due dates &amp; action queue live)</div>
@@ -241,7 +330,9 @@
   <section class="panel" id="panel-digest"></section>
 
   <section class="panel" id="panel-crm"></section>
-</div>
+  </div>
+  </section>
+</main>
 
 <script>
 const DATA = <!--CLARET_DATA-->;
@@ -278,7 +369,10 @@ let state = {
   crmTab: "stage_updates",
   rules: { ...DATA.default_rules },
   decisions: JSON.parse(localStorage.getItem("claret_followup_decisions_v1") || "{}"),
-  draftEdits: {}
+  draftEdits: {},
+  mapDueOnly: false,
+  mapSel: null,
+  askSel: null
 };
 
 const HOLIDAY_SET = new Set(DATA.holidays || []);
@@ -415,39 +509,215 @@ function visibleByOwner(rows) {
 function renderHeader() {
   const sel = document.getElementById("ownerSelect");
   if (!sel.options.length) {
-    sel.add(new Option(`All Team (${DATA.team.length})`, "ALL"));
-    for (const u of DATA.team) sel.add(new Option(`${u.name} · ${u.office || u.title}`, u.name));
+    sel.add(new Option(`All team (${DATA.team.length})`, "ALL"));
+    for (const u of DATA.team) sel.add(new Option(u.name, u.name));
   }
   sel.value = state.owner;
   const u = DATA.team.find(x => x.name === state.owner);
+  document.getElementById("mailboxCount").textContent = u ? `${u.name}'s mailbox` : `${DATA.team.length} team mailboxes`;
   document.getElementById("ownerMeta").textContent = u
-    ? `${u.title} (${u.office}) · Sectors: ${(u.sectors || []).join(", ")} · Tone: ${u.tone}`
-    : `Viewing all ${DATA.team.length} Ashbrook Growth Capital mailboxes`;
-  document.getElementById("subLine").textContent =
-    `Snapshot as of ${DATA.today} · ${DATA.threads.length} threads · Read-only Graph + Staged Drafts (Nothing sent automatically)`;
+    ? `${u.title} · ${u.office} · Sectors: ${(u.sectors || []).join(", ")} · Tone: ${u.tone}`
+    : "";
+  document.getElementById("subLine").textContent = `Snapshot ${DATA.today} · ${DATA.threads.length} threads · read-only, drafts are staged, never sent`;
 }
+
+const KPI_ICONS = {
+  threads: '<path d="M4 4h16v16H4z"/><path d="M4 13h5l1 3h4l1-3h5"/>',
+  due: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  live: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',
+  conflict: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/>'
+};
 
 function renderKPIs(effRows) {
   const scoped = visibleByOwner(effRows);
   const due = scoped.filter(r => r.isDueToday);
   const overdue = due.filter(r => r.overdueDays > 0);
   const live = scoped.filter(r => r.status === "live");
-  const reEng = scoped.filter(r => r.effAction === "re_engage");
   const confCount = state.owner === "ALL"
     ? DATA.conflicts.length
     : DATA.conflicts.filter(c => c.owners.includes(state.owner)).length;
   const approved = scoped.filter(r => state.decisions[r.id] === "approved").length;
-
   document.getElementById("kpiStrip").innerHTML = [
-    [scoped.length, "Tracked Threads", false],
-    [due.length, `Due Today / Overdue (${overdue.length} overdue)`, true],
-    [live.length, "Live Replies Owed", false],
-    [reEng.length, "Reactivated by Signals", false],
-    [confCount, "Teammate Conflicts", confCount > 0],
-    [`${approved} / ${due.length}`, "Drafts Staged", false]
-  ].map(([v, l, acc]) =>
-    `<div class="kpi"><div class="kpi-val ${acc ? "accent" : ""}">${esc(v)}</div><div class="kpi-lbl">${esc(l)}</div></div>`
+    ["threads", "Tracked threads", scoped.length, false, `${approved} drafts approved`],
+    ["due", "Due now", due.length, true, `${overdue.length} overdue`],
+    ["live", "Replies owed", live.length, false, "prospect wrote last"],
+    ["conflict", "Teammate clashes", confCount, false, "same contact, two owners"]
+  ].map(([ic, l, v, acc, sub]) =>
+    `<div class="kpi"><div class="kpi-lbl"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="${acc ? "color:var(--accent)" : ""}">${KPI_ICONS[ic]}</svg>${esc(l)}</div><div class="kpi-val ${acc ? "accent" : ""}">${esc(v)}</div><div class="kpi-sub">${esc(sub)}</div></div>`
   ).join("");
+}
+
+const ACTION_GROUPS = {
+  follow_up: "Chase", reply: "Reply", re_engage: "Re-engage", park_until: "Park",
+  retry_after_return: "Park", update_crm_stage: "Update CRM", fix_address: "Fix contact",
+  close_or_try_other_contact: "Fix contact", add_contact_and_start_thread: "New contact",
+  close_and_suppress: "Close"
+};
+const ACTION_ORDER = ["Reply", "Chase", "Re-engage", "New contact", "Fix contact", "Update CRM", "Park", "Close"];
+const WHEN_ORDER = ["30+ days late", "Overdue", "Due today", "This week", "Later", "No action"];
+
+function whenBucket(r) {
+  if (r.effAction === "close_and_suppress") return "No action";
+  if (r.isDueToday) return r.overdueDays >= 30 ? "30+ days late" : r.overdueDays > 0 ? "Overdue" : "Due today";
+  const d = diffDays(DATA.today, r.effDue);
+  return d <= 7 ? "This week" : "Later";
+}
+
+function renderFlow(effRows) {
+  const svg = document.getElementById("flow");
+  const W = 900, top = 92, bottom = 450;
+  const rows = effRows.filter(r => !state.mapDueOnly || r.isDueToday);
+  const owners = DATA.team.map(u => u.name).filter(n => rows.some(r => r.owner === n));
+  const statuses = STATUS_ORDER.filter(s => rows.some(r => r.status === s));
+  const actions = ACTION_ORDER.filter(a => rows.some(r => ACTION_GROUPS[r.effAction] === a));
+  const whens = WHEN_ORDER.filter(w => rows.some(r => whenBucket(r) === w));
+  const xs = [34, 200, 410, 630, 768];
+  const place = (list) => {
+    const step = (bottom - top) / Math.max(list.length, 1);
+    return Object.fromEntries(list.map((k, i) => [k, top + step * (i + .5)]));
+  };
+  const yO = place(owners), yS = place(statuses), yA = place(actions), yW = place(whens);
+  const yRoot = (top + bottom) / 2;
+  const count = (fn) => { const m = {}; for (const r of rows) { const k = fn(r); m[k] = (m[k] || 0) + 1; } return m; };
+  const cS = count(r => r.status), cA = count(r => ACTION_GROUPS[r.effAction]), cW = count(whenBucket), cO = count(r => r.owner);
+  const curve = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; return `M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}`; };
+  const jit = (id, span) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return ((h % 1000) / 1000 - .5) * span; };
+  const selKey = state.mapSel;
+  const isSel = (r) => !selKey || (selKey[0] === "o" && r.owner === selKey[1]) || (selKey[0] === "s" && r.status === selKey[1])
+    || (selKey[0] === "a" && ACTION_GROUPS[r.effAction] === selKey[1]) || (selKey[0] === "w" && whenBucket(r) === selKey[1]);
+  let lines = "";
+  const ordered = [...rows].sort((a, b) => a.isDueToday - b.isDueToday);
+  for (const r of ordered) {
+    const hot = r.isDueToday, on = isSel(r);
+    const col = hot ? "#eb511a" : "#485a70";
+    const op = !on ? .05 : hot ? .38 : .22;
+    const a = ACTION_GROUPS[r.effAction], w = whenBucket(r);
+    const j1 = jit(r.id, 16), j2 = jit(r.id + "x", 22), j3 = jit(r.id + "y", 22);
+    lines += `<path d="${curve(xs[0] + 8, yRoot, xs[1] - 6, yO[r.owner] + j1 * .3)}${curve(xs[1] + 6, yO[r.owner] + j1 * .3, xs[2] - 76, yS[r.status] + j2).replace("M", " M")}${curve(xs[2] + 76, yS[r.status] + j2, xs[3] - 76, yA[a] + j3).replace("M", " M")}${curve(xs[3] + 76, yA[a] + j3, xs[4] - 8, yW[w]).replace("M", " M")}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="1.1"/>`;
+  }
+  const head = (x, label, n, anchor = "middle") =>
+    `<text class="colHead" x="${x}" y="30" text-anchor="${anchor}">${label}</text><text class="colNum" x="${x}" y="60" text-anchor="${anchor}">${n}</text>`;
+  const pill = (kind, key, x, y, label, n, hot) => {
+    const sel = selKey && selKey[0] === kind && selKey[1] === key;
+    return `<g class="node ${sel ? "sel" : ""}" data-k="${kind}" data-v="${esc(key)}" tabindex="0" role="button" aria-label="${esc(label)}: ${n} threads"><rect x="${x - 76}" y="${y - 15}" width="152" height="30" rx="7" fill="#fff" stroke="#d4d7de"/><text x="${x - 64}" y="${y + 5}">${esc(label)}</text><text x="${x + 64}" y="${y + 5}" text-anchor="end" style="fill:${hot ? "#eb511a" : "#1c2638"}">${n}</text></g>`;
+  };
+  let nodes = `<circle cx="${xs[0]}" cy="${yRoot}" r="13" fill="#485a70" stroke="#e0e3e7" stroke-width="7"/>`;
+  for (const o of owners) {
+    const sel = selKey && selKey[0] === "o" && selKey[1] === o;
+    const initials = o.split(" ").map(x => x[0]).join("");
+    nodes += `<g class="node ${sel ? "sel" : ""}" data-k="o" data-v="${esc(o)}" tabindex="0" role="button" aria-label="${esc(o)}: ${cO[o]} threads"><circle cx="${xs[1]}" cy="${yO[o]}" r="7" fill="${state.owner === o ? "#eb511a" : "#2b3a52"}"/><text x="${xs[1] - 14}" y="${yO[o] + 4}" text-anchor="end" style="font-size:12px;fill:#485a70;stroke:#fff;stroke-width:4px;paint-order:stroke">${esc(initials)}</text></g>`;
+  }
+  for (const st of statuses) nodes += pill("s", st, xs[2], yS[st], STATUS_LABELS[st], cS[st], st === "live");
+  for (const a of actions) nodes += pill("a", a, xs[3], yA[a], a, cA[a], a === "Reply" || a === "Chase");
+  for (const w of whens) {
+    const sel = selKey && selKey[0] === "w" && selKey[1] === w;
+    const hot = w.startsWith("Overdue") || w === "Due today";
+    nodes += `<g class="node ${sel ? "sel" : ""}" data-k="w" data-v="${esc(w)}" tabindex="0" role="button" aria-label="${esc(w)}: ${cW[w]} threads"><circle cx="${xs[4]}" cy="${yW[w]}" r="6" fill="${hot ? "#eb511a" : "#485a70"}"/><text x="${xs[4] + 14}" y="${yW[w] + 5}">${esc(w)}</text><text x="${W - 4}" y="${yW[w] + 5}" text-anchor="end">${cW[w]}</text></g>`;
+  }
+  svg.innerHTML = head(xs[0], "Team", 1) + head(xs[1], "Mailboxes", owners.length) + head(xs[2], "Status", statuses.length)
+    + head(xs[3], "Next action", actions.length) + head(xs[4] + 62, "When", rows.filter(r => r.isDueToday).length + " due")
+    + lines + nodes;
+  svg.querySelectorAll(".node").forEach(g => {
+    const pick = () => {
+      const k = g.dataset.k, v = g.dataset.v;
+      if (k === "o") { state.owner = state.owner === v ? "ALL" : v; state.mapSel = null; }
+      else state.mapSel = (selKey && selKey[0] === k && selKey[1] === v) ? null : [k, v];
+      renderAll();
+    };
+    g.onclick = pick;
+    g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+  });
+  const cap = document.getElementById("caption");
+  if (state.mapSel) {
+    const sub = rows.filter(isSel), dueN = sub.filter(r => r.isDueToday).length;
+    const selLabel = state.mapSel[0] === "s" ? STATUS_LABELS[state.mapSel[1]] : state.mapSel[1];
+    cap.innerHTML = `<b>${esc(selLabel)}</b>: ${sub.length} threads, <b style="color:var(--accent)">${dueN} due now</b>. <a href="#findings" id="capGo" style="text-decoration:underline">Open them in Team pipeline ↓</a>`;
+    document.getElementById("capGo").onclick = (e) => {
+      e.preventDefault();
+      if (state.mapSel[0] === "s") state.pipeStatus = state.mapSel[1];
+      state.tab = state.mapSel[0] === "s" ? "pipeline" : "today";
+      renderAll(); document.getElementById("findings").scrollIntoView({ behavior: "smooth" });
+    };
+  } else {
+    cap.textContent = state.owner === "ALL"
+      ? "Select a mailbox, status, action or due date to highlight its threads. Click a mailbox to switch the whole page to that teammate."
+      : `Showing ${state.owner}'s mailbox. Click the orange dot again to go back to the whole team.`;
+  }
+}
+
+const EXAMPLES = [
+  ["Overdue", "Which threads are overdue, and by how long?"],
+  ["Replies owed", "Which prospects wrote back and are still waiting for us?"],
+  ["Clashes", "Where are two of us emailing the same person?"],
+  ["Reactivated", "Which parked companies have news that makes now a good time?"],
+  ["CRM fixes", "What should change in the CRM?"]
+];
+
+function answerFor(label, effRows) {
+  const scoped = visibleByOwner(effRows);
+  const due = scoped.filter(r => r.isDueToday).sort((a, b) => b.overdueDays - a.overdueDays);
+  const li = (r, extra) => `<li><b>${esc(r.company)}</b> · ${esc(r.contact)} (${esc(r.owner)})${extra ? " · " + esc(extra) : ""}</li>`;
+  if (label === "Overdue") {
+    const od = due.filter(r => r.overdueDays > 0);
+    return { tab: "today", filter: "overdue", html: `<b>${od.length}</b> threads are overdue. Longest first:<ol>${od.slice(0, 4).map(r => li(r, r.overdueDays + " days")).join("")}</ol>` };
+  }
+  if (label === "Replies owed") {
+    const lv = scoped.filter(r => r.status === "live").sort((a, b) => a.ev_date.localeCompare(b.ev_date));
+    return { tab: "pipeline", status: "live", html: `<b>${lv.length}</b> prospects wrote last. Oldest first:<ol>${lv.slice(0, 4).map(r => li(r, "replied " + r.ev_date)).join("")}</ol>` };
+  }
+  if (label === "Clashes") {
+    const cs = state.owner === "ALL" ? DATA.conflicts : DATA.conflicts.filter(c => c.owners.includes(state.owner));
+    return { tab: "conflicts", html: `<b>${cs.length}</b> contacts are being emailed by more than one teammate. Agree one owner before anyone chases.` };
+  }
+  if (label === "Reactivated") {
+    const re = scoped.filter(r => r.effAction === "re_engage");
+    return { tab: "today", filter: "re_engage", html: `<b>${re.length}</b> parked companies have fresh news:<ol>${re.slice(0, 4).map(r => li(r)).join("")}</ol>` };
+  }
+  if (label === "CRM fixes") {
+    const c = DATA.crm_sync;
+    return { tab: "crm", html: `<b>${c.stage_updates.length}</b> stage updates, <b>${c.new_referred_contacts.length}</b> new referred contacts and <b>${c.duplicate_merges.length}</b> duplicate merges, ready to export.` };
+  }
+  const owners = {};
+  for (const r of due) owners[r.owner] = (owners[r.owner] || 0) + 1;
+  const top = Object.entries(owners).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return { tab: "today", filter: "all", html: `<b>${due.length}</b> threads are due now (${due.filter(r => r.overdueDays > 0).length} overdue). Most due: ${top.map(([o, n]) => `${esc(o)} (${n})`).join(", ")}. Each has a staged draft in the teammate's own tone, below.` };
+}
+
+function renderAside(effRows) {
+  document.getElementById("askExamples").innerHTML = EXAMPLES.map(([l]) =>
+    `<button class="example ${state.askSel === l ? "on" : ""}" type="button" data-l="${esc(l)}">${esc(l)}</button>`).join("");
+  document.querySelectorAll("#askExamples .example").forEach(b => {
+    b.onclick = () => {
+      state.askSel = b.dataset.l;
+      document.getElementById("askText").value = EXAMPLES.find(e => e[0] === b.dataset.l)[1];
+      renderAside(DATA.threads.map(computeEffective));
+    };
+  });
+  const dueBy = {};
+  for (const r of effRows) if (r.isDueToday) dueBy[r.owner] = (dueBy[r.owner] || 0) + 1;
+  const max = Math.max(1, ...Object.values(dueBy));
+  const team = [...DATA.team].sort((a, b) => (dueBy[b.name] || 0) - (dueBy[a.name] || 0));
+  document.getElementById("teamList").innerHTML = team.map(u => {
+    const n = dueBy[u.name] || 0;
+    return `<div class="teamRow ${state.owner === u.name ? "sel" : ""}" data-o="${esc(u.name)}" role="button" tabindex="0"><div><div class="tName">${esc(u.name)}</div><div class="tOffice">${esc(u.title)} · ${esc(u.office)}</div></div><div class="bar"><i style="width:${Math.round(100 * n / max)}%"></i></div><div class="tDue ${n >= 20 ? "hot" : ""}">${n}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".teamRow").forEach(el => {
+    const pick = () => { state.owner = state.owner === el.dataset.o ? "ALL" : el.dataset.o; renderAll(); };
+    el.onclick = pick;
+    el.onkeydown = (e) => { if (e.key === "Enter") pick(); };
+  });
+}
+
+function runAsk() {
+  const effRows = DATA.threads.map(computeEffective);
+  const ans = answerFor(state.askSel, effRows);
+  const box = document.getElementById("askAnswer");
+  box.innerHTML = ans.html;
+  box.hidden = false;
+  state.tab = ans.tab;
+  if (ans.filter) state.todayFilter = ans.filter;
+  if (ans.status) state.pipeStatus = ans.status;
+  renderAll();
 }
 
 function renderTabs(effRows) {
@@ -455,12 +725,12 @@ function renderTabs(effRows) {
   const reEngCount = DATA.threads.filter(t => t.action === "re_engage").length;
   const crmCount = DATA.crm_sync.stage_updates.length + DATA.crm_sync.new_referred_contacts.length + DATA.crm_sync.duplicate_merges.length;
   const tabs = [
-    ["today", "My Actions Today", scopedDue],
-    ["pipeline", "Team Pipeline", DATA.threads.length],
+    ["today", "Actions due", scopedDue],
+    ["pipeline", "Team pipeline", DATA.threads.length],
     ["conflicts", "Conflicts", DATA.conflicts.length],
-    ["signals", "Signals & Warm Intros", `${reEngCount}+${DATA.warm_intros.length}`],
-    ["digest", "Digest & Metrics", "Weekly"],
-    ["crm", "CRM Sync & Production", crmCount]
+    ["signals", "Signals & intros", `${reEngCount}+${DATA.warm_intros.length}`],
+    ["digest", "Weekly digest", "7d"],
+    ["crm", "CRM sync", crmCount]
   ];
   document.getElementById("tabBar").innerHTML = tabs.map(([id, label, cnt]) =>
     `<button class="tab ${state.tab === id ? "active" : ""}" data-tab="${id}" type="button">${esc(label)} <span class="tab-count">${esc(cnt)}</span></button>`
@@ -866,6 +1136,21 @@ function renderCRM() {
 
 function bindControls() {
   document.getElementById("ownerSelect").onchange = (e) => { state.owner = e.target.value; renderAll(); };
+  document.getElementById("jumpBtn").onclick = () => document.getElementById("findings").scrollIntoView({ behavior: "smooth" });
+  const setMap = (dueOnly) => {
+    state.mapDueOnly = dueOnly;
+    document.getElementById("mapAll").setAttribute("aria-pressed", String(!dueOnly));
+    document.getElementById("mapDue").setAttribute("aria-pressed", String(dueOnly));
+    renderAll();
+  };
+  document.getElementById("mapAll").onclick = () => setMap(false);
+  document.getElementById("mapDue").onclick = () => setMap(true);
+  document.getElementById("askRun").onclick = runAsk;
+  document.getElementById("askClear").onclick = () => {
+    document.getElementById("askText").value = "";
+    document.getElementById("askAnswer").hidden = true;
+    state.askSel = null; renderAll();
+  };
   const map = [["rNudge","nudge_working_days"],["rMax","max_touches"],["rReply","reply_working_days"],["rPark","default_park_days"],["rSupp","suppress_months"]];
   for (const [elId, key] of map) {
     const el = document.getElementById(elId);
@@ -886,6 +1171,8 @@ function renderAll() {
   const effRows = DATA.threads.map(computeEffective);
   renderHeader();
   renderKPIs(effRows);
+  renderFlow(effRows);
+  renderAside(effRows);
   renderTabs(effRows);
   if (state.tab === "today") renderToday(effRows);
   if (state.tab === "pipeline") renderPipeline(effRows);
