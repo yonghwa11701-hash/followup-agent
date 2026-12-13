@@ -45,8 +45,12 @@ def threads(mailbox):
     out = []
     for cid, msgs in by.items():
         msgs.sort(key=lambda m: m.get("sentDateTime") or m.get("receivedDateTime") or "")
-        conv, booked = [], False
+        conv, booked, doms = [], False, set()
         for m in msgs:
+            for r in [m.get("from")] + (m.get("toRecipients") or []) + (m.get("ccRecipients") or []):
+                a = ((r or {}).get("emailAddress") or {}).get("address", "").lower()
+                if "@" in a and not a.endswith(OURS):
+                    doms.add(a.split("@")[1])
             sender = ((m.get("from") or {}).get("emailAddress") or {}).get("address", "").lower()
             if m.get("meetingMessageType") in ("meetingRequest", "meetingAccepted"):
                 booked = True
@@ -54,7 +58,7 @@ def threads(mailbox):
             conv.append({"from": "me" if sender.endswith(OURS) else "them", "date": when,
                          "text": (m.get("subject") or "") + " " + text_of(m) if not conv else text_of(m)})
         out.append({"id": cid, "contact": "x y", "company": "", "subject": msgs[0].get("subject", ""),
-                    "messages": conv, "_booked": booked})
+                    "messages": conv, "_booked": booked, "_domains": doms})
     return out
 
 
@@ -127,6 +131,40 @@ def find_date(text, after):
         mo, dy = MONTHS[m.group(2).lower()], int(m.group(1))
         y = after.year + (1 if (mo, dy) < (after.month, after.day) else 0)
         return date(y, mo, dy)
+    m = re.search(r"\b(january|february|march|april|may|june|july|august|september|october|november|december)\b", text, re.I)
+    if m:
+        mo = MONTHS[m.group(1).lower()]
+        return date(after.year + (1 if mo <= after.month else 0), mo, 1)
+    return None
+
+
+SIGNALS, NAME_BY_DOMAIN = [], {}
+REACTIVATE = ("funding", "round", "raise", "finance_hire", "cfo", "hire")
+
+
+def _norm_name(n):
+    return re.sub(r"\b(ltd|gmbh|inc|sas|bv|ab|plc|limited|srl|oy|as)\b\.?", "", (n or "").lower()).strip(" ,.")
+
+
+def load_context(folder):
+    import pathlib
+    f = pathlib.Path(folder)
+    sig = json.load(open(f / "signals.json"))
+    SIGNALS[:] = sig.get("signals", sig) if isinstance(sig, dict) else sig
+    crm = json.load(open(f / "crm_export.json"))
+    for c in (crm.get("companies", crm) if isinstance(crm, dict) else crm):
+        if c.get("domain"):
+            NAME_BY_DOMAIN[c["domain"].lower()] = _norm_name(c.get("name"))
+
+
+def reactivation(t, since):
+    names = {NAME_BY_DOMAIN.get(d) for d in t["_domains"]} - {None}
+    for s in SIGNALS:
+        if not any(k in s["type"].lower() for k in REACTIVATE):
+            continue
+        hit = (s.get("company_domain") or "").lower() in t["_domains"] or _norm_name(s.get("company_name")) in names
+        if hit and since < date.fromisoformat(s["date"]) <= TODAY:
+            return s
     return None
 
 
@@ -143,6 +181,8 @@ def next_action(status, t, ev):
     if status == "meeting_booked":
         return "update_crm_stage", TODAY
     if status == "not_now":
+        if reactivation(t, d(ev)):
+            return "re_engage", TODAY
         when = find_date(ev["text"], d(ev))
         return "park_until", when or d(ev) + timedelta(days=90)
     if status == "referred":
@@ -167,6 +207,7 @@ def predict(mailbox):
 
 if __name__ == "__main__":
     mb = json.load(open(sys.argv[1]))
+    load_context(__import__("pathlib").Path(sys.argv[1]).parent)
     p = predict(mb)
     json.dump(p, open(sys.argv[2], "w"), indent=1)
     print(len(p), "threads predicted")
