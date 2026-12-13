@@ -34,6 +34,7 @@ def text_of(msg):
     raw = re.sub(r"<br\s*/?>|</p>|</div>", "\n", raw, flags=re.I)
     raw = html.unescape(re.sub(r"<[^>]+>", " ", raw))
     raw = QUOTE.split(raw)[0]
+    raw = re.sub(r"_{3,}|Sent from my (iPhone|iPad|Android|mobile)", " ", raw)
     return " ".join(raw.split())
 
 
@@ -70,7 +71,8 @@ OOO = re.compile(r"(out of (the )?office|away (travelling|on|until)|i'?m away|wi
                  r"on (annual |parental )?leave|automatic reply|auto-?reply|limited access to email|responses will be delayed)", re.I)
 DECLINE = re.compile(r"(not interested|no thanks|not a fit|we'?ll pass|we will pass|decided against|"
                      r"(isn't|is not|not) something we('ll| will| would)? consider|remove me|unsubscribe|"
-                     r"don't (contact|email) (me|us)|not for us|no interest)", re.I)
+                     r"don't (contact|email) (me|us)|not for us|no interest|"
+                     r"(signed|have|closed|agreed) a (debt |credit )?facility with another lender|we'?re covered)", re.I)
 REFERRED = re.compile(r"(not the right person|(please )?(speak|talk) (to|with)|reach (out to )?(him|her|them)|"
                       r"(handles|covers|owns|looks after|manages) (all |our )?(this|debt|financ|fund)|now covers|"
                       r"moved roles|you can reach|better placed|right person|loop(ing)? in|cc'?(ing|ed|'d)|sits with|"
@@ -86,10 +88,12 @@ def names_someone(text):
         bool(re.search(r"[A-Z][a-z]+ [A-Z][a-z]+", body)) and bool(ROLE.search(body)))
 NOT_NOW = re.compile(r"(at the moment|right now|for now|not (a )?priority|not yet|too early|check back|reconnect|"
                      r"once we('ve| have)?|after (our|the|we)|in a few (months|weeks)|happy to (talk|chat) then|"
-                     r"next (round|year|quarter)|later (this|next) year|fully funded|revisit|circle back|"
+                     r"next (round|year|quarter)|later (this|next) year|fully funded|revisit|circle back|parked|ping me then|"
+                     r"until (q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|the new year)|"
                      r"(in|around|by) (january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]|spring|summer|autumn|the new year))", re.I)
 BOOKED = re.compile(r"(see you (on |then|monday|tuesday|wednesday|thursday|friday|next)|works for (me|us)|"
-                    r"confirmed for|calendar invite|invite (sent|accepted)|booked|that time works|speak (then|on))", re.I)
+                    r"confirmed for|calendar invite|invite (sent|accepted)|booked|that time works|speak (then|on)|"
+                    r"is good for me|works well for me|(?<!happy to )(?<!glad to )talk then)", re.I)
 
 
 def claret_status(t):
@@ -143,6 +147,10 @@ def find_date(text, after):
         mo, dy = MONTHS[m.group(2).lower()], int(m.group(1))
         y = after.year + (1 if (mo, dy) < (after.month, after.day) else 0)
         return date(y, mo, dy)
+    m = re.search(r"\bq([1-4])\b", text, re.I)
+    if m:
+        mo = 3 * int(m.group(1)) - 2
+        return date(after.year + (1 if mo <= after.month else 0), mo, 1)
     m = re.search(r"\b(january|february|march|april|may|june|july|august|september|october|november|december)\b", text, re.I)
     if m:
         mo = MONTHS[m.group(1).lower()]

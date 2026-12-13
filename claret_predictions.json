@@ -45,9 +45,9 @@
   "due_date": "2026-11-25"
  },
  "AAQkAGI2ceMLaZxza_P2E-qc3azcEn7aVLt0wD1MZP6wVR49tQOo5G97RZDDRVe4=": {
-  "status": "awaiting_reply",
-  "action": "follow_up",
-  "due_date": "2026-11-26"
+  "status": "not_now",
+  "action": "park_until",
+  "due_date": "2027-01-01"
  },
  "AAQkAGI2xynqxV9TbGukdsnR4dDFgTm0v-Uc6FFBx1Zhf6BPbg8XaS-10_h9hFII=": {
   "status": "awaiting_reply",
@@ -302,7 +302,7 @@
  "AAQkAGI2FGOH8Z23f7XSBoQdH7ebPPXONzxdDwggKwEIQJ2aD9m7deuvLcelrOL-=": {
   "status": "not_now",
   "action": "park_until",
-  "due_date": "2027-01-08"
+  "due_date": "2027-01-01"
  },
  "AAQkAGI2QAsmw1p4gTd8UW9qLcI5wkas69gg53xr7rQ5k1k-UIGXsKakfYS4w55O=": {
   "status": "not_now",
@@ -750,9 +750,9 @@
   "due_date": "2027-01-06"
  },
  "AAQkAGI2a2HmEdJeyB6DSRp_KJ7XSD0GfEybtQ7V-RsdZEs71-O4Y9gG-kF5OkM8=": {
-  "status": "live",
-  "action": "reply",
-  "due_date": "2026-09-28"
+  "status": "declined",
+  "action": "close_and_suppress",
+  "due_date": "2027-09-24"
  },
  "AAQkAGI2EgmOMtuskPk2N9OuyczqK-9Kxde45FK0Dd-QqQISRG-NcHU80g-d5mP5=": {
   "status": "not_now",
@@ -880,9 +880,9 @@
   "due_date": "2027-11-05"
  },
  "AAQkAGI20uqDHyBNDQtpbdu2uRDSQfkQ07g9Pj9NCihb0561JoZJgqx3YdtHY_7F=": {
-  "status": "awaiting_reply",
-  "action": "follow_up",
-  "due_date": "2026-11-10"
+  "status": "declined",
+  "action": "close_and_suppress",
+  "due_date": "2027-10-29"
  },
  "AAQkAGI2aiiorzlKFW7Ycq43TGV1jmVFSru8t80wOm7ph4RdpS1HpI2vRS-sgp1B=": {
   "status": "declined",
@@ -1045,9 +1045,9 @@
   "due_date": "2026-12-13"
  },
  "AAQkAGI2EHcLRfY2ZYnry5o8v0Ejwcp3XTgMrrBvjeYWr_Ogb5hDhehJDO9x9WUA=": {
-  "status": "live",
-  "action": "reply",
-  "due_date": "2026-12-08"
+  "status": "meeting_booked",
+  "action": "update_crm_stage",
+  "due_date": "2026-12-13"
  },
  "AAQkAGI2C-DNszaGC6zHqPmdvksYWz3Jn4aDmT5f6lshjwdg16NWrPv9OZ-g5LJg=": {
   "status": "live",
@@ -1230,9 +1230,9 @@
   "due_date": "2026-11-17"
  },
  "AAQkAGI2MOGj9TBaca7UMvhaAva5vY0HRiLFmKIPm2duKLvAE0MsP6NxaDvitAYr=": {
-  "status": "live",
-  "action": "reply",
-  "due_date": "2026-11-10"
+  "status": "not_now",
+  "action": "re_engage",
+  "due_date": "2026-12-13"
  },
  "AAQkAGI2CGckkLhmVg6mlYGL2UjEV0Pth6PTI34t5CLifbCvm1mXx2b8iYFRtsDS=": {
   "status": "bounced_ooo",
