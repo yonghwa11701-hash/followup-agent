@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FollowUp · Ashbrook Growth Capital (Claret Track)</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --border-strong: #d6d3d1;
+    --text: #1c1917;
+    --muted: #57534e;
+    --subtle: #78716c;
+    --accent: #7c1d32;
+    --accent-hover: #631627;
+    --accent-soft: #fdf2f4;
+    --ok: #166534;
+    --ok-bg: #f0fdf4;
+    --warn: #92400e;
+    --warn-bg: #fffbeb;
+    --crit: #991b1b;
+    --crit-bg: #fef2f2;
+    --info: #1e40af;
+    --info-bg: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+  }
+  .brand-kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: .2rem;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: .2rem; }
+  .profile-box { display: flex; flex-direction: column; gap: .25rem; min-width: 260px; }
+  .profile-box label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  select, input[type="number"], input[type="text"], textarea {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border-strong); border-radius: 6px; padding: .42rem .65rem;
+  }
+  select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .profile-meta { font-size: 12px; color: var(--subtle); min-height: 18px; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .75rem;
+    margin: 1rem 0 1.25rem;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: .75rem .9rem;
+  }
+  .kpi-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi-val.accent { color: var(--accent); }
+  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: .1rem; }
+
+  nav.tabs {
+    display: flex; flex-wrap: wrap; gap: .35rem; border-bottom: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+  .tab {
+    appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent;
+    padding: .6rem .9rem; font: inherit; font-weight: 600; color: var(--muted);
+    cursor: pointer; border-radius: 6px 6px 0 0; display: inline-flex; align-items: center; gap: .4rem;
+  }
+  .tab:hover { color: var(--text); background: #f5f5f4; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
+  .tab-count {
+    font-size: 11px; font-weight: 600; padding: .08rem .42rem; border-radius: 999px;
+    background: #f5f5f4; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .tab.active .tab-count { background: var(--accent-soft); color: var(--accent); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .rules-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: .85rem 1rem; margin-bottom: 1rem;
+    display: flex; flex-wrap: wrap; gap: .85rem; align-items: flex-end;
+  }
+  .rules-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); width: 100%; margin-bottom: -.25rem; }
+  .rule-field { display: flex; flex-direction: column; gap: .2rem; }
+  .rule-field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .rule-field input[type="number"] { width: 88px; font-variant-numeric: tabular-nums; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-bottom: 1rem; }
+  .pill {
+    appearance: none; border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--muted); border-radius: 999px; padding: .32rem .75rem; font: 12px/1.2 inherit; font-weight: 600;
+    cursor: pointer;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .btn {
+    appearance: none; border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text); border-radius: 6px; padding: .42rem .8rem; font: 13px/1.2 inherit; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: .35rem;
+  }
+  .btn:hover { background: #f5f5f4; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ok { background: var(--ok-bg); border-color: #86efac; color: var(--ok); }
+  .btn-sm { padding: .3rem .62rem; font-size: 12px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 1rem 1.1rem; margin-bottom: .75rem;
+  }
+  .card.approved { border-left: 4px solid var(--ok); background: #fcfefd; }
+  .card.skipped { opacity: .55; }
+  .card-top { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: flex-start; }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: .15rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: .15rem .5rem; border-radius: 5px;
+    border: 1px solid transparent; letter-spacing: .01em;
+  }
+  .st-live { background: var(--accent-soft); color: var(--accent); border-color: #f3c6cf; }
+  .st-meeting_booked { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
+  .st-not_now { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+  .st-referred { background: var(--info-bg); color: var(--info); border-color: #bfdbfe; }
+  .st-awaiting_reply { background: #f5f5f4; color: var(--muted); border-color: var(--border); }
+  .st-bounced_ooo { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .st-declined { background: #f5f5f4; color: #78716c; border-color: var(--border); }
+  .sev-CRITICAL { background: var(--crit-bg); color: var(--crit); border-color: #fecaca; }
+  .sev-HIGH { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+  .sev-MEDIUM { background: #f5f5f4; color: var(--muted); border-color: var(--border); }
+  .due-overdue { background: var(--crit-bg); color: var(--crit); border-color: #fecaca; }
+  .due-today { background: var(--accent-soft); color: var(--accent); border-color: #f3c6cf; }
+  .due-future { background: #f5f5f4; color: var(--muted); border-color: var(--border); }
+
+  .why { margin: .55rem 0 .35rem; font-size: 13.5px; font-weight: 500; }
+  .evidence {
+    font-size: 12.5px; color: var(--muted); background: #fafaf9; border-left: 3px solid var(--border-strong);
+    padding: .4rem .65rem; border-radius: 0 5px 5px 0; margin: .45rem 0;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0; }
+  .chip {
+    font-size: 11.5px; background: #f5f5f4; border: 1px solid var(--border); color: var(--text);
+    padding: .15rem .5rem; border-radius: 5px;
+  }
+  .note-strip {
+    font-size: 12px; color: var(--warn); background: var(--warn-bg); border: 1px solid #fde68a;
+    padding: .35rem .6rem; border-radius: 6px; margin: .45rem 0;
+  }
+  .card-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .65rem; }
+
+  .drawer {
+    margin-top: .75rem; padding-top: .75rem; border-top: 1px dashed var(--border-strong);
+    display: none;
+  }
+  .drawer.open { display: block; }
+  .draft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
+  .draft-meta-row { font-size: 12px; color: var(--muted); background: #fafaf9; border: 1px solid var(--border); padding: .35rem .6rem; border-radius: 6px; }
+  .draft-box { width: 100%; min-height: 165px; font-family: inherit; font-size: 13px; line-height: 1.45; }
+  .check-ok { font-size: 12px; color: var(--ok); background: var(--ok-bg); border: 1px solid #bbf7d0; padding: .35rem .6rem; border-radius: 6px; margin: .45rem 0; }
+  .check-bad { font-size: 12px; color: var(--crit); background: var(--crit-bg); border: 1px solid #fecaca; padding: .35rem .6rem; border-radius: 6px; margin: .45rem 0; }
+
+  .thread-msg { padding: .45rem .65rem; border-radius: 6px; margin: .35rem 0; font-size: 12.5px; border: 1px solid var(--border); }
+  .thread-me { background: #fafaf9; }
+  .thread-them { background: var(--accent-soft); border-color: #f3c6cf; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+  th, td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: .5rem .65rem; text-align: left; vertical-align: top; font-size: 12.5px; }
+  th { background: #f5f5f4; font-weight: 700; color: var(--text); }
+  td.cell-btn { cursor: pointer; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+  td.cell-btn:hover { background: var(--accent-soft); color: var(--accent); }
+  td.cell-btn.selected { background: var(--accent); color: #fff; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; }
+  .digest-box {
+    white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+    background: #fafaf9; border: 1px solid var(--border); border-radius: 6px; padding: .85rem; line-height: 1.5;
+  }
+  .empty { padding: 2rem; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 8px; }
+
+  @media (max-width: 700px) {
+    .draft-grid { grid-template-columns: 1fr; }
+    .profile-box { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand-kicker">FollowUp · Claret Capital Track</div>
+      <h1>Ashbrook Growth Capital — Outreach Command</h1>
+      <div class="subtitle" id="subLine">Loading mailbox state…</div>
+    </div>
+    <div class="profile-box">
+      <label for="ownerSelect">Active Teammate View</label>
+      <select id="ownerSelect"></select>
+      <div class="profile-meta" id="ownerMeta"></div>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpiStrip"></section>
+
+  <nav class="tabs" id="tabBar"></nav>
+
+  <section class="panel active" id="panel-today">
+    <div class="rules-bar" id="rulesBar">
+      <div class="rules-title">Editable Timing Rules (recomputes due dates &amp; action queue live)</div>
+      <div class="rule-field"><label for="rNudge">Follow-up (working days)</label><input id="rNudge" type="number" min="1" max="60"></div>
+      <div class="rule-field"><label for="rMax">Max touches</label><input id="rMax" type="number" min="1" max="10"></div>
+      <div class="rule-field"><label for="rReply">Reply SLA (working days)</label><input id="rReply" type="number" min="1" max="30"></div>
+      <div class="rule-field"><label for="rPark">Default park (days)</label><input id="rPark" type="number" min="7" max="365"></div>
+      <div class="rule-field"><label for="rSupp">Decline suppress (months)</label><input id="rSupp" type="number" min="1" max="36"></div>
+      <button class="btn btn-sm" id="btnResetRules" type="button">Reset defaults</button>
+    </div>
+    <div class="toolbar" id="todayFilters"></div>
+    <div id="todayList"></div>
+  </section>
+
+  <section class="panel" id="panel-pipeline">
+    <div id="pipelineMatrix"></div>
+    <div class="toolbar" id="pipelineToolbar"></div>
+    <div id="pipelineThreads"></div>
+  </section>
+
+  <section class="panel" id="panel-conflicts"></section>
+
+  <section class="panel" id="panel-signals"></section>
+
+  <section class="panel" id="panel-digest"></section>
+
+  <section class="panel" id="panel-crm"></section>
+</div>
+
+<script>
+const DATA = <!--CLARET_DATA-->;
+
+const STATUS_LABELS = {
+  awaiting_reply: "Awaiting reply",
+  live: "Live",
+  meeting_booked: "Meeting booked",
+  not_now: "Not now",
+  referred: "Referred",
+  declined: "Declined",
+  bounced_ooo: "Bounced / OOO"
+};
+const STATUS_ORDER = ["live", "referred", "meeting_booked", "not_now", "bounced_ooo", "awaiting_reply", "declined"];
+const ALLOW_WORDS = new Set([
+  "Hi","Best","Thanks","Thank","I","We","Our","Looking","Happy","Great","Would","Is","Just","Following",
+  "Please","Let","Hope","Good","As","If","In","Do","Could","Can","The","This","That","It","Any","Here",
+  "Glad","Many","Kind","Regards","Hello","Dear","Sure","No","Yes","When","Once","How","Also","And","So",
+  "Since","With","Hey","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday","Series","A",
+  "Will","You","Your","January","February","March","April","May","June","July","August","September",
+  "October","November","December","Ahead","Speak","To","Talk","Warm","Warmly","Bises","Cheers","BR",
+  "Final","Congratulations","Hope","Floating","Apologies","Could","Would","Facility","Ashbrook","Growth",
+  "Capital","VC","CFO","COO","CEO","VP","UK","Re","At","If","Not","When","Take","Sounds","Glad"
+]);
+
+let state = {
+  owner: "ALL",
+  tab: "today",
+  todayFilter: "all",
+  pipeStatus: "ALL",
+  pipeOwner: "ALL",
+  pipeSearch: "",
+  warmStrength: "ALL",
+  crmTab: "stage_updates",
+  rules: { ...DATA.default_rules },
+  decisions: JSON.parse(localStorage.getItem("claret_followup_decisions_v1") || "{}"),
+  draftEdits: {}
+};
+
+const HOLIDAY_SET = new Set(DATA.holidays || []);
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function parseISO(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+function fmtISO(dt) {
+  return dt.toISOString().slice(0, 10);
+}
+function addDays(iso, days) {
+  const dt = parseISO(iso);
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return fmtISO(dt);
+}
+function addWorkingDays(iso, n) {
+  let dt = parseISO(iso);
+  let left = Math.max(0, n);
+  while (left > 0) {
+    dt.setUTCDate(dt.getUTCDate() + 1);
+    const wd = dt.getUTCDay();
+    const s = fmtISO(dt);
+    if (wd !== 0 && wd !== 6 && !HOLIDAY_SET.has(s)) left--;
+  }
+  return fmtISO(dt);
+}
+function addMonths(iso, months) {
+  const dt = parseISO(iso);
+  const day = dt.getUTCDate();
+  dt.setUTCDate(1);
+  dt.setUTCMonth(dt.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
+  dt.setUTCDate(Math.min(day, lastDay));
+  return fmtISO(dt);
+}
+function diffDays(a, b) {
+  return Math.round((parseISO(b) - parseISO(a)) / 86400000);
+}
+
+function computeEffective(t) {
+  const r = state.rules;
+  let action = t.action;
+  let due = t.due_date;
+  let reason = t.reason;
+  if (t.status === "awaiting_reply") {
+    if (t.touches_after_reply >= r.max_touches) {
+      action = "close_or_try_other_contact";
+      due = DATA.today;
+      reason = `${t.touches_after_reply} unanswered touches; stop chasing (max touches = ${r.max_touches}).`;
+    } else {
+      action = "follow_up";
+      due = addWorkingDays(t.last_msg_date, r.nudge_working_days);
+      reason = `Unanswered since ${t.last_msg_date}; follow up ${r.nudge_working_days} working days later (touch ${t.touches_after_reply + 1} of ${r.max_touches}).`;
+    }
+  } else if (t.status === "live") {
+    due = addWorkingDays(t.ev_date, r.reply_working_days);
+    reason = `Prospect replied on ${t.ev_date}; reply within ${r.reply_working_days} working days.`;
+  } else if (t.status === "not_now") {
+    if (t.signal) {
+      action = "re_engage";
+      due = DATA.today;
+    } else {
+      action = "park_until";
+      due = (t.extracted && t.extracted.revisit_date) || addDays(t.ev_date, r.default_park_days);
+    }
+  } else if (t.status === "declined") {
+    due = addMonths(t.ev_date, r.suppress_months);
+  }
+  const isDueToday = due <= DATA.today && action !== "close_and_suppress" && action !== "park_until";
+  const overdueDays = due < DATA.today ? diffDays(due, DATA.today) : 0;
+  return { ...t, effAction: action, effDue: due, effReason: reason, isDueToday, overdueDays };
+}
+
+function checkDraftJS(draft, t) {
+  const srcParts = [
+    t.contact || "", t.company || "", t.subject || "", t.reason || "",
+    (t.signal && t.signal.headline) || "",
+    JSON.stringify(t.extracted || {}),
+    (t.draft_meta && t.draft_meta.to) || "",
+    ...(t.messages || []).map(m => `${m.date} ${m.text}`)
+  ];
+  const ownerObj = (DATA.team || []).find(u => u.name === t.owner);
+  if (ownerObj) srcParts.push(ownerObj.signature || "", ownerObj.name || "");
+  const wIntro = (DATA.warm_intros || []).find(w => w.company.toLowerCase() === (t.company || "").toLowerCase());
+  if (wIntro) srcParts.push(wIntro.intro_name, wIntro.partner, wIntro.vc_name, wIntro.strength);
+
+  const src = srcParts.join(" ");
+  const srcWords = new Set((src.match(/[A-Za-z]+/g) || []));
+  const srcNums = new Set((src.match(/\d+(?:[.,]\d+)?/g) || []).map(x => x.replace(/,/g, "")));
+  // Also allow formatted day-of-month from message dates (e.g. "11" from "2026-12-11")
+  for (const m of (t.messages || [])) {
+    const dayNum = String(Number((m.date || "").slice(8, 10)));
+    if (dayNum && dayNum !== "NaN") srcNums.add(dayNum);
+  }
+  if (t.extracted && t.extracted.return_date) {
+    srcNums.add(String(Number(t.extracted.return_date.slice(8, 10))));
+  }
+
+  const flags = [];
+  for (const num of new Set((draft.match(/\d+(?:[.,]\d+)?%?/g) || []))) {
+    const clean = num.replace(/[%,]/g, "");
+    if (!srcNums.has(clean)) flags.push(`number '${num}' not in thread`);
+  }
+  const midNames = new Set();
+  const reCap = /\b([A-Z][a-zA-Z]+)\b/g;
+  let m;
+  while ((m = reCap.exec(draft)) !== null) {
+    const w = m[1];
+    const before = draft.slice(Math.max(0, m.index - 2), m.index);
+    const atStart = m.index === 0 || /[.!?:\n]\s*$/.test(before);
+    if (!atStart && !ALLOW_WORDS.has(w) && !srcWords.has(w)) {
+      midNames.add(w);
+    }
+  }
+  for (const w of [...midNames].sort()) flags.push(`name '${w}' not in thread`);
+  return flags;
+}
+
+function saveDecisions() {
+  localStorage.setItem("claret_followup_decisions_v1", JSON.stringify(state.decisions));
+}
+
+function visibleByOwner(rows) {
+  return state.owner === "ALL" ? rows : rows.filter(r => r.owner === state.owner);
+}
+
+function renderHeader() {
+  const sel = document.getElementById("ownerSelect");
+  if (!sel.options.length) {
+    sel.add(new Option(`All Team (${DATA.team.length})`, "ALL"));
+    for (const u of DATA.team) sel.add(new Option(`${u.name} · ${u.office || u.title}`, u.name));
+  }
+  sel.value = state.owner;
+  const u = DATA.team.find(x => x.name === state.owner);
+  document.getElementById("ownerMeta").textContent = u
+    ? `${u.title} (${u.office}) · Sectors: ${(u.sectors || []).join(", ")} · Tone: ${u.tone}`
+    : `Viewing all ${DATA.team.length} Ashbrook Growth Capital mailboxes`;
+  document.getElementById("subLine").textContent =
+    `Snapshot as of ${DATA.today} · ${DATA.threads.length} threads · Read-only Graph + Staged Drafts (Nothing sent automatically)`;
+}
+
+function renderKPIs(effRows) {
+  const scoped = visibleByOwner(effRows);
+  const due = scoped.filter(r => r.isDueToday);
+  const overdue = due.filter(r => r.overdueDays > 0);
+  const live = scoped.filter(r => r.status === "live");
+  const reEng = scoped.filter(r => r.effAction === "re_engage");
+  const confCount = state.owner === "ALL"
+    ? DATA.conflicts.length
+    : DATA.conflicts.filter(c => c.owners.includes(state.owner)).length;
+  const approved = scoped.filter(r => state.decisions[r.id] === "approved").length;
+
+  document.getElementById("kpiStrip").innerHTML = [
+    [scoped.length, "Tracked Threads", false],
+    [due.length, `Due Today / Overdue (${overdue.length} overdue)`, true],
+    [live.length, "Live Replies Owed", false],
+    [reEng.length, "Reactivated by Signals", false],
+    [confCount, "Teammate Conflicts", confCount > 0],
+    [`${approved} / ${due.length}`, "Drafts Staged", false]
+  ].map(([v, l, acc]) =>
+    `<div class="kpi"><div class="kpi-val ${acc ? "accent" : ""}">${esc(v)}</div><div class="kpi-lbl">${esc(l)}</div></div>`
+  ).join("");
+}
+
+function renderTabs(effRows) {
+  const scopedDue = visibleByOwner(effRows).filter(r => r.isDueToday).length;
+  const reEngCount = DATA.threads.filter(t => t.action === "re_engage").length;
+  const crmCount = DATA.crm_sync.stage_updates.length + DATA.crm_sync.new_referred_contacts.length + DATA.crm_sync.duplicate_merges.length;
+  const tabs = [
+    ["today", "My Actions Today", scopedDue],
+    ["pipeline", "Team Pipeline", DATA.threads.length],
+    ["conflicts", "Conflicts", DATA.conflicts.length],
+    ["signals", "Signals & Warm Intros", `${reEngCount}+${DATA.warm_intros.length}`],
+    ["digest", "Digest & Metrics", "Weekly"],
+    ["crm", "CRM Sync & Production", crmCount]
+  ];
+  document.getElementById("tabBar").innerHTML = tabs.map(([id, label, cnt]) =>
+    `<button class="tab ${state.tab === id ? "active" : ""}" data-tab="${id}" type="button">${esc(label)} <span class="tab-count">${esc(cnt)}</span></button>`
+  ).join("");
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.onclick = () => { state.tab = btn.dataset.tab; renderAll(); };
+  });
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${state.tab}`));
+}
+
+function extractedChipsHtml(r) {
+  const ex = r.extracted || {};
+  const chips = [];
+  if (ex.revisit_date) chips.push(`Revisit: ${ex.revisit_date}`);
+  if (ex.reactivation_signal && r.signal) chips.push(`Signal ${ex.reactivation_signal}: ${r.signal.headline}`);
+  if (ex.return_date) chips.push(`OOO Return: ${ex.return_date}`);
+  if (ex.meeting) chips.push(`Meeting: ${ex.meeting.replace("T", " ")}`);
+  if (ex.referred_contact && ex.referred_contact.email) {
+    const rc = ex.referred_contact;
+    chips.push(`Referred: ${rc.name || ""} (${rc.title || "Contact"}) · ${rc.email}`);
+  }
+  if (!chips.length) return "";
+  return `<div class="chips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>`;
+}
+
+function renderToday(effRows) {
+  const dueAll = visibleByOwner(effRows).filter(r => r.isDueToday);
+  const filters = [
+    ["all", `All due (${dueAll.length})`],
+    ["overdue", `Overdue (${dueAll.filter(r => r.overdueDays > 0).length})`],
+    ["today", `Due today (${dueAll.filter(r => r.overdueDays === 0).length})`],
+    ["re_engage", `Reactivated (${dueAll.filter(r => r.effAction === "re_engage").length})`],
+    ["conflict", `Conflicts (${dueAll.filter(r => (r.notes || []).some(n => n.startsWith("Conflict"))).length})`],
+    ["approved", `Approved (${dueAll.filter(r => state.decisions[r.id] === "approved").length})`],
+    ["skipped", `Skipped (${dueAll.filter(r => state.decisions[r.id] === "skipped").length})`]
+  ];
+  document.getElementById("todayFilters").innerHTML = filters.map(([k, lbl]) =>
+    `<button class="pill ${state.todayFilter === k ? "active" : ""}" data-f="${k}" type="button">${esc(lbl)}</button>`
+  ).join("");
+  document.querySelectorAll("#todayFilters .pill").forEach(p => {
+    p.onclick = () => { state.todayFilter = p.dataset.f; renderAll(); };
+  });
+
+  let items = dueAll.filter(r => {
+    if (state.todayFilter === "overdue") return r.overdueDays > 0;
+    if (state.todayFilter === "today") return r.overdueDays === 0;
+    if (state.todayFilter === "re_engage") return r.effAction === "re_engage";
+    if (state.todayFilter === "conflict") return (r.notes || []).some(n => n.startsWith("Conflict"));
+    if (state.todayFilter === "approved") return state.decisions[r.id] === "approved";
+    if (state.todayFilter === "skipped") return state.decisions[r.id] === "skipped";
+    return true;
+  });
+
+  items.sort((a, b) => {
+    const sa = STATUS_ORDER.indexOf(a.status), sb = STATUS_ORDER.indexOf(b.status);
+    if (a.effDue !== b.effDue) return a.effDue.localeCompare(b.effDue);
+    return sa - sb;
+  });
+
+  const container = document.getElementById("todayList");
+  if (!items.length) {
+    container.innerHTML = `<div class="empty">No actions match this filter for the selected teammate and rules.</div>`;
+    return;
+  }
+
+  container.innerHTML = items.map(r => {
+    const dec = state.decisions[r.id] || "";
+    const dueCls = r.overdueDays > 0 ? "due-overdue" : (r.effDue === DATA.today ? "due-today" : "due-future");
+    const dueText = r.overdueDays > 0 ? `${r.effDue} (${r.overdueDays}d overdue)` : `Due ${r.effDue}`;
+    const dm = r.draft_meta;
+    const draftBody = state.draftEdits[r.id] != null ? state.draftEdits[r.id] : (dm ? dm.body : "");
+    const flags = dm ? checkDraftJS(draftBody, r) : [];
+    const notesHtml = (r.notes || []).map(n => `<div class="note-strip">${esc(n)}</div>`).join("");
+    const humanHtml = r.needs_human ? `<div class="note-strip">Needs human check: ${esc(r.needs_human)}</div>` : "";
+    const threadMsgsHtml = (r.messages || []).map(m =>
+      `<div class="thread-msg ${m.from === "me" ? "thread-me" : "thread-them"}"><strong>${esc(m.from === "me" ? r.owner : r.contact)} · ${esc(m.date)}</strong><br>${esc(m.text)}</div>`
+    ).join("");
+
+    return `
+      <div class="card ${dec === "approved" ? "approved" : ""} ${dec === "skipped" ? "skipped" : ""}" data-card="${esc(r.id)}">
+        <div class="card-top">
+          <div>
+            <div class="card-title">${esc(r.company)} · <span style="font-weight:500">${esc(r.contact)}</span></div>
+            <div class="card-sub">${esc(r.owner)} · ${esc(r.sector || "sector n/a")} · ${esc(r.funding_stage || "")} · Subject: ${esc(r.subject)}</div>
+          </div>
+          <div class="badges">
+            <span class="badge st-${esc(r.status)}">${esc(STATUS_LABELS[r.status] || r.status)}</span>
+            <span class="badge ${dueCls}">${esc(dueText)}</span>
+            ${dec ? `<span class="badge ${dec === "approved" ? "st-meeting_booked" : "st-declined"}">${esc(dec.toUpperCase())}</span>` : ""}
+          </div>
+        </div>
+        <div class="why"><strong>Next: ${esc(r.effAction)}</strong> — ${esc(r.effReason)}</div>
+        <div class="evidence">Evidence: ${esc(r.evidence)}</div>
+        ${extractedChipsHtml(r)}
+        ${notesHtml}${humanHtml}
+        <div class="card-actions">
+          ${dm ? `<button class="btn btn-primary btn-sm js-toggle-draft" data-id="${esc(r.id)}" type="button">Draft follow-up</button>` : ""}
+          <button class="btn btn-sm js-toggle-thread" data-id="${esc(r.id)}" type="button">View thread (${r.messages.length})</button>
+          ${dm ? `<button class="btn btn-ok btn-sm js-decide" data-id="${esc(r.id)}" data-dec="approved" type="button">Approve draft</button>` : ""}
+          <button class="btn btn-sm js-decide" data-id="${esc(r.id)}" data-dec="skipped" type="button">Skip</button>
+        </div>
+        ${dm ? `
+        <div class="drawer" id="draft-${esc(r.id)}">
+          <div class="draft-grid">
+            <div class="draft-meta-row"><strong>To:</strong> ${esc(dm.to || r.contact_email || "(check address)")}</div>
+            <div class="draft-meta-row"><strong>Subject:</strong> ${esc(dm.subject)}</div>
+          </div>
+          <div class="draft-meta-row" style="margin-bottom:.5rem"><strong>Sender tone:</strong> ${esc(dm.tone)} · <strong>Engine:</strong> ${esc(dm.engine)} · <strong>Mode:</strong> Stage draft (nothing auto-sent)</div>
+          <textarea class="draft-box js-draft-edit" data-id="${esc(r.id)}">${esc(draftBody)}</textarea>
+          <div class="${flags.length ? "check-bad" : "check-ok"}" id="chk-${esc(r.id)}">
+            ${flags.length ? `Checker flags: ${esc(flags.join("; "))}` : "Fact-check OK: all numbers and names match thread / signal / signature."}
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-sm js-copy-draft" data-id="${esc(r.id)}" type="button">Copy email</button>
+            <button class="btn btn-ok btn-sm js-decide" data-id="${esc(r.id)}" data-dec="approved" type="button">Approve &amp; stage draft</button>
+          </div>
+        </div>` : ""}
+        <div class="drawer" id="thread-${esc(r.id)}">${threadMsgsHtml}</div>
+      </div>`;
+  }).join("");
+
+  container.querySelectorAll(".js-toggle-draft").forEach(b => {
+    b.onclick = () => document.getElementById(`draft-${b.dataset.id}`).classList.toggle("open");
+  });
+  container.querySelectorAll(".js-toggle-thread").forEach(b => {
+    b.onclick = () => document.getElementById(`thread-${b.dataset.id}`).classList.toggle("open");
+  });
+  container.querySelectorAll(".js-decide").forEach(b => {
+    b.onclick = () => {
+      state.decisions[b.dataset.id] = state.decisions[b.dataset.id] === b.dataset.dec ? "" : b.dataset.dec;
+      saveDecisions();
+      renderAll();
+    };
+  });
+  container.querySelectorAll(".js-copy-draft").forEach(b => {
+    b.onclick = () => {
+      const ta = document.querySelector(`textarea[data-id="${CSS.escape(b.dataset.id)}"]`);
+      navigator.clipboard.writeText(ta.value).catch(() => {});
+      b.textContent = "Copied";
+      setTimeout(() => { b.textContent = "Copy email"; }, 1200);
+    };
+  });
+  container.querySelectorAll(".js-draft-edit").forEach(ta => {
+    ta.oninput = () => {
+      const id = ta.dataset.id;
+      state.draftEdits[id] = ta.value;
+      const t = DATA.threads.find(x => x.id === id);
+      const flags = checkDraftJS(ta.value, t);
+      const el = document.getElementById(`chk-${id}`);
+      el.className = flags.length ? "check-bad" : "check-ok";
+      el.textContent = flags.length ? `Checker flags: ${flags.join("; ")}` : "Fact-check OK: all numbers and names match thread / signal / signature.";
+    };
+  });
+}
+
+function renderPipeline(effRows) {
+  const owners = DATA.team.map(u => u.name);
+  const statuses = ["awaiting_reply", "live", "meeting_booked", "not_now", "referred", "declined", "bounced_ooo"];
+  const counts = {};
+  for (const o of owners) counts[o] = {};
+  for (const r of effRows) {
+    counts[r.owner][r.status] = (counts[r.owner][r.status] || 0) + 1;
+  }
+
+  let mHtml = `<div class="card"><div class="card-title" style="margin-bottom:.5rem">Team Pipeline Matrix (click any cell to filter threads below)</div>
+    <table><tr><th>Teammate</th>${statuses.map(s => `<th>${esc(STATUS_LABELS[s])}</th>`).join("")}<th>Total</th></tr>`;
+  for (const o of owners) {
+    const tot = statuses.reduce((acc, s) => acc + (counts[o][s] || 0), 0);
+    mHtml += `<tr><td><strong>${esc(o)}</strong></td>`;
+    for (const s of statuses) {
+      const v = counts[o][s] || 0;
+      const sel = state.pipeOwner === o && state.pipeStatus === s;
+      mHtml += `<td class="cell-btn ${sel ? "selected" : ""}" data-po="${esc(o)}" data-ps="${esc(s)}">${v || "—"}</td>`;
+    }
+    mHtml += `<td class="cell-btn ${state.pipeOwner === o && state.pipeStatus === "ALL" ? "selected" : ""}" data-po="${esc(o)}" data-ps="ALL">${tot}</td></tr>`;
+  }
+  mHtml += `</table></div>`;
+  document.getElementById("pipelineMatrix").innerHTML = mHtml;
+
+  document.querySelectorAll("#pipelineMatrix .cell-btn").forEach(td => {
+    td.onclick = () => {
+      state.pipeOwner = td.dataset.po;
+      state.pipeStatus = td.dataset.ps;
+      renderPipeline(effRows);
+    };
+  });
+
+  document.getElementById("pipelineToolbar").innerHTML = `
+    <input type="text" id="pipeSearchInput" placeholder="Search company, contact, subject, evidence…" value="${esc(state.pipeSearch)}" style="min-width:280px;flex:1">
+    <span class="chip">Owner: ${esc(state.pipeOwner)} · Status: ${esc(state.pipeStatus === "ALL" ? "All" : STATUS_LABELS[state.pipeStatus])}</span>
+    <button class="btn btn-sm" id="pipeClearBtn" type="button">Reset filters</button>`;
+
+  const sInput = document.getElementById("pipeSearchInput");
+  sInput.oninput = () => { state.pipeSearch = sInput.value; renderPipelineList(effRows); };
+  document.getElementById("pipeClearBtn").onclick = () => {
+    state.pipeOwner = "ALL"; state.pipeStatus = "ALL"; state.pipeSearch = "";
+    renderPipeline(effRows);
+  };
+  renderPipelineList(effRows);
+}
+
+function renderPipelineList(effRows) {
+  const q = state.pipeSearch.trim().toLowerCase();
+  const rows = effRows.filter(r => {
+    if (state.pipeOwner !== "ALL" && r.owner !== state.pipeOwner) return false;
+    if (state.pipeStatus !== "ALL" && r.status !== state.pipeStatus) return false;
+    if (q && !`${r.company} ${r.contact} ${r.owner} ${r.subject} ${r.evidence}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const html = `<table><tr><th>Company / Contact</th><th>Owner</th><th>Status &amp; Due</th><th>CRM vs Mailbox</th><th>Evidence</th></tr>` +
+    rows.map(r => `<tr>
+      <td><strong>${esc(r.company)}</strong><br><span class="card-sub">${esc(r.contact)} · ${esc(r.contact_email || "")}</span></td>
+      <td>${esc(r.owner)}</td>
+      <td><span class="badge st-${esc(r.status)}">${esc(STATUS_LABELS[r.status])}</span><br><small>${esc(r.effAction)} · ${esc(r.effDue)}</small></td>
+      <td><small>CRM: ${esc(r.crm_stage || "—")} (${esc(r.crm_owner || "—")})<br>Mailbox: ${esc(r.status)} (${esc(r.owner.split(" ")[0])})</small></td>
+      <td><small>${esc(r.evidence)}</small></td>
+    </tr>`).join("") + `</table>`;
+  document.getElementById("pipelineThreads").innerHTML = html;
+}
+
+function renderConflicts() {
+  const list = state.owner === "ALL"
+    ? DATA.conflicts
+    : DATA.conflicts.filter(c => c.owners.includes(state.owner));
+  document.getElementById("panel-conflicts").innerHTML = `
+    <div class="card"><div class="card-title">Overlapping Company Outreach (${list.length})</div>
+    <div class="card-sub">Ranked by severity: CRITICAL (declined suppression risk or active meeting), HIGH (live reply overlap), MEDIUM (parallel cold/deferred).</div></div>` +
+    list.map(c => `<div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-title">${esc(c.company)} <span class="card-sub">(${esc(c.domain)})</span></div>
+          <div class="card-sub">Teammates: ${esc(c.owners.join(" vs "))} · <strong>Recommended sole owner: ${esc(c.recommended_owner)}</strong></div>
+        </div>
+        <div class="badges">
+          <span class="badge sev-${esc(c.severity)}">${esc(c.severity)}</span>
+          ${c.duplicate_crm ? `<span class="badge st-not_now">Duplicate CRM record merged</span>` : ""}
+        </div>
+      </div>
+      <div class="why">${esc(c.recommendation)}</div>
+      <table><tr><th>Owner</th><th>Status</th><th>Last activity</th><th>Subject &amp; Evidence</th></tr>
+      ${c.threads.map(t => `<tr>
+        <td><strong>${esc(t.owner)}</strong></td>
+        <td><span class="badge st-${esc(t.status)}">${esc(STATUS_LABELS[t.status])}</span></td>
+        <td>${esc(t.last_date)}</td>
+        <td><strong>${esc(t.subject)}</strong><br><small>${esc(t.evidence)}</small></td>
+      </tr>`).join("")}
+      </table>
+    </div>`).join("");
+}
+
+function renderSignals(effRows) {
+  const reEng = visibleByOwner(effRows).filter(r => r.effAction === "re_engage");
+  const warms = DATA.warm_intros.filter(w =>
+    (state.owner === "ALL" || w.owner === state.owner) &&
+    (state.warmStrength === "ALL" || w.strength === state.warmStrength)
+  );
+  let html = `<div class="card"><div class="card-title">Funding &amp; Hiring Signals Reactivating Parked Leads (${reEng.length})</div>
+    <div class="card-sub">Companies that previously replied "Not now" and subsequently raised a funding round or hired a CFO/VP Finance.</div>
+    <table style="margin-top:.75rem"><tr><th>Company</th><th>Owner</th><th>Signal</th><th>Prior Deferral</th><th>Action</th></tr>` +
+    reEng.map(r => `<tr>
+      <td><strong>${esc(r.company)}</strong><br><small>${esc(r.contact)}</small></td>
+      <td>${esc(r.owner)}</td>
+      <td><strong>${esc(r.signal.date)}</strong> · ${esc(r.signal.headline)}</td>
+      <td><small>${esc(r.evidence)}</small></td>
+      <td><button class="btn btn-primary btn-sm js-jump-draft" data-id="${esc(r.id)}" type="button">Draft re-engage</button></td>
+    </tr>`).join("") + `</table></div>`;
+
+  html += `<div class="card"><div class="card-title">VC Warm-Intro Router (${warms.length} stalled companies)</div>
+    <div class="card-sub">Teammates who know a partner at one of the company's existing VC investors.</div>
+    <div class="toolbar" style="margin:.65rem 0">
+      ${["ALL","strong","medium","light"].map(s => `<button class="pill ${state.warmStrength === s ? "active" : ""}" data-ws="${s}" type="button">${esc(s === "ALL" ? "All strengths" : s)}</button>`).join("")}
+    </div>
+    <table><tr><th>Company</th><th>Stuck With</th><th>Status</th><th>Ask Teammate</th><th>VC Partner</th><th>VC Firm</th><th>Link</th><th>Intro Note</th></tr>` +
+    warms.map((w, idx) => `<tr>
+      <td><strong>${esc(w.company)}</strong></td>
+      <td>${esc(w.owner)}</td>
+      <td><span class="badge st-${esc(w.status)}">${esc(STATUS_LABELS[w.status] || w.status)}</span></td>
+      <td><strong>${esc(w.intro_name)}</strong></td>
+      <td>${esc(w.partner)}</td>
+      <td>${esc(w.vc_name)}</td>
+      <td><span class="badge ${w.strength === "strong" ? "st-meeting_booked" : "st-not_now"}">${esc(w.strength)}</span></td>
+      <td><button class="btn btn-sm js-copy-intro" data-idx="${idx}" type="button">Copy ask</button></td>
+    </tr>`).join("") + `</table></div>`;
+
+  const el = document.getElementById("panel-signals");
+  el.innerHTML = html;
+  el.querySelectorAll("[data-ws]").forEach(b => { b.onclick = () => { state.warmStrength = b.dataset.ws; renderSignals(effRows); }; });
+  el.querySelectorAll(".js-jump-draft").forEach(b => {
+    b.onclick = () => {
+      state.tab = "today"; state.todayFilter = "re_engage"; renderAll();
+      const dr = document.getElementById(`draft-${b.dataset.id}`);
+      if (dr) { dr.classList.add("open"); dr.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    };
+  });
+  el.querySelectorAll(".js-copy-intro").forEach(b => {
+    b.onclick = () => {
+      const w = warms[Number(b.dataset.idx)];
+      const msg = `Hi ${w.intro_name.split(" ")[0]}, my ${w.status} thread with ${w.company} is stalled — could you ask ${w.partner} at ${w.vc_name} for a warm intro?`;
+      navigator.clipboard.writeText(msg).catch(() => {});
+      b.textContent = "Copied";
+      setTimeout(() => { b.textContent = "Copy ask"; }, 1200);
+    };
+  });
+}
+
+function renderDigest(effRows) {
+  const counts = {};
+  for (const s of Object.keys(STATUS_LABELS)) counts[s] = 0;
+  for (const r of effRows) counts[r.status]++;
+  const byOwner = {};
+  for (const u of DATA.team) byOwner[u.name] = { total: 0, replies: 0, meetings: 0, overdue: 0 };
+  for (const r of effRows) {
+    const b = byOwner[r.owner];
+    b.total++;
+    if (["live", "meeting_booked", "not_now", "referred", "declined"].includes(r.status)) b.replies++;
+    if (r.status === "meeting_booked") b.meetings++;
+    if (r.isDueToday && r.overdueDays > 0) b.overdue++;
+  }
+
+  document.getElementById("panel-digest").innerHTML = `<div class="grid-2">
+    <div class="card">
+      <div class="card-top"><div class="card-title">Weekly Team Digest</div><button class="btn btn-sm" id="copyDigestBtn" type="button">Copy digest</button></div>
+      <div class="digest-box" style="margin-top:.65rem">${esc(DATA.digest)}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Pipeline &amp; Time-Saved Metrics</div>
+      <div class="card-sub" style="margin-bottom:.6rem">Claret baseline: ~0.5 day/person/week (~40 team hrs/wk) on manual follow-up tracking &amp; CRM reconciliation.</div>
+      <table><tr><th>Owner</th><th>Threads</th><th>Human Reply Rate</th><th>Meetings</th><th>Overdue</th></tr>
+      ${Object.entries(byOwner).map(([o, m]) => `<tr>
+        <td><strong>${esc(o)}</strong></td>
+        <td>${m.total}</td>
+        <td>${m.total ? Math.round((m.replies / m.total) * 100) : 0}% (${m.replies})</td>
+        <td>${m.meetings}</td>
+        <td>${m.overdue}</td>
+      </tr>`).join("")}
+      </table>
+    </div>
+  </div>`;
+  document.getElementById("copyDigestBtn").onclick = (e) => {
+    navigator.clipboard.writeText(DATA.digest).catch(() => {});
+    e.target.textContent = "Copied";
+    setTimeout(() => { e.target.textContent = "Copy digest"; }, 1200);
+  };
+}
+
+function renderCRM() {
+  const s = DATA.crm_sync;
+  const subTabs = [
+    ["stage_updates", `Stage Lags (${s.stage_updates.length})`],
+    ["date_updates", `Stale Dates (${s.date_updates.length})`],
+    ["owner_mismatches", `Owner Mismatches (${s.owner_mismatches.length})`],
+    ["new_referred_contacts", `New Referred Contacts (${s.new_referred_contacts.length})`],
+    ["duplicate_merges", `Duplicate CRM Companies (${s.duplicate_merges.length})`]
+  ];
+  let table = "";
+  if (state.crmTab === "stage_updates") {
+    table = `<table><tr><th>ID</th><th>Company</th><th>CRM Stage</th><th>Mailbox Truth</th><th>Target CRM Stage</th></tr>` +
+      s.stage_updates.map(r => `<tr><td>${esc(r.company_id)}</td><td><strong>${esc(r.company)}</strong></td><td>${esc(r.from_stage)}</td><td>${esc(r.status)}</td><td><strong>${esc(r.to_stage)}</strong></td></tr>`).join("") + `</table>`;
+  } else if (state.crmTab === "date_updates") {
+    table = `<table><tr><th>ID</th><th>Company</th><th>CRM Last Contact</th><th>Mailbox Latest Date</th></tr>` +
+      s.date_updates.map(r => `<tr><td>${esc(r.company_id)}</td><td><strong>${esc(r.company)}</strong></td><td>${esc(r.from_date || "null")}</td><td><strong>${esc(r.to_date)}</strong></td></tr>`).join("") + `</table>`;
+  } else if (state.crmTab === "owner_mismatches") {
+    table = `<table><tr><th>ID</th><th>Company</th><th>CRM Owner</th><th>Mailbox Owner</th><th>Thread Status</th></tr>` +
+      s.owner_mismatches.map(r => `<tr><td>${esc(r.company_id)}</td><td><strong>${esc(r.company)}</strong></td><td>${esc(r.crm_owner)}</td><td><strong>${esc(r.mailbox_owner)}</strong></td><td>${esc(r.status)}</td></tr>`).join("") + `</table>`;
+  } else if (state.crmTab === "new_referred_contacts") {
+    table = `<table><tr><th>ID</th><th>Company</th><th>Referred Name</th><th>Role</th><th>Email (to create in CRM)</th></tr>` +
+      s.new_referred_contacts.map(r => `<tr><td>${esc(r.company_id)}</td><td><strong>${esc(r.company)}</strong></td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${esc(r.email)}</td></tr>`).join("") + `</table>`;
+  } else {
+    table = `<table><tr><th>Domain</th><th>Duplicate CRM Records</th></tr>` +
+      s.duplicate_merges.map(d => `<tr><td><strong>${esc(d.domain)}</strong></td><td>${d.records.map(r => `${esc(r.company_id)}: ${esc(r.name)} (${esc(r.crm_stage)}, owner ${esc(r.owner_id)})`).join("<br>")}</td></tr>`).join("") + `</table>`;
+  }
+
+  document.getElementById("panel-crm").innerHTML = `
+    <div class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-title">CRM Write-Back Queue &amp; Path to Production</div>
+          <div class="card-sub">Mailbox truth reconciled against <code>crm_export.json</code>. All writes stay staged until approved.</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="dlCrmBtn" type="button">Download CRM Write-Back JSON</button>
+      </div>
+      <div class="toolbar" style="margin:.75rem 0">${subTabs.map(([k, lbl]) => `<button class="pill ${state.crmTab === k ? "active" : ""}" data-ct="${k}" type="button">${esc(lbl)}</button>`).join("")}</div>
+      ${table}
+    </div>
+    <div class="card">
+      <div class="card-title">Path to Production Architecture (Microsoft Graph + CRM)</div>
+      <ul style="margin:.5rem 0 0;padding-left:1.2rem;color:var(--muted)">
+        <li><strong>Read-only ingestion:</strong> App-only Entra ID registration with <code>Mail.Read</code> + delta queries per teammate mailbox (zero <code>Mail.Send</code> permission).</li>
+        <li><strong>Deterministic rules + fact-checker:</strong> Rule classifier pins every status and due date to an exact message quote; LLM drafts only wording and passes name/number verification.</li>
+        <li><strong>Staged Outlook drafts:</strong> Approved replies create Outlook Draft objects (<code>POST /users/{id}/messages</code> with <code>isDraft: true</code>) so humans always press Send.</li>
+        <li><strong>CRM write-back:</strong> Batched PATCH/POST diff updates lagging stages, stale dates, new referred contacts, and merged duplicate domains.</li>
+      </ul>
+    </div>`;
+  document.querySelectorAll("[data-ct]").forEach(b => { b.onclick = () => { state.crmTab = b.dataset.ct; renderCRM(); }; });
+  document.getElementById("dlCrmBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify(DATA.crm_sync, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "claret_crm_writeback.json";
+    a.click();
+  };
+}
+
+function bindControls() {
+  document.getElementById("ownerSelect").onchange = (e) => { state.owner = e.target.value; renderAll(); };
+  const map = [["rNudge","nudge_working_days"],["rMax","max_touches"],["rReply","reply_working_days"],["rPark","default_park_days"],["rSupp","suppress_months"]];
+  for (const [elId, key] of map) {
+    const el = document.getElementById(elId);
+    el.value = state.rules[key];
+    el.oninput = () => {
+      const v = parseInt(el.value, 10);
+      if (v > 0) { state.rules[key] = v; renderAll(); }
+    };
+  }
+  document.getElementById("btnResetRules").onclick = () => {
+    state.rules = { ...DATA.default_rules };
+    for (const [elId, key] of map) document.getElementById(elId).value = state.rules[key];
+    renderAll();
+  };
+}
+
+function renderAll() {
+  const effRows = DATA.threads.map(computeEffective);
+  renderHeader();
+  renderKPIs(effRows);
+  renderTabs(effRows);
+  if (state.tab === "today") renderToday(effRows);
+  if (state.tab === "pipeline") renderPipeline(effRows);
+  if (state.tab === "conflicts") renderConflicts();
+  if (state.tab === "signals") renderSignals(effRows);
+  if (state.tab === "digest") renderDigest(effRows);
+  if (state.tab === "crm") renderCRM();
+}
+
+bindControls();
+renderAll();
+</script>
+</body>
+</html>
