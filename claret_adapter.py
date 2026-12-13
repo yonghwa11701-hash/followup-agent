@@ -58,12 +58,55 @@ def threads(mailbox):
     return out
 
 
+BOUNCE = re.compile(r"(couldn't be delivered|could not be delivered|undeliverable|delivery (has )?failed|"
+                    r"wasn't found at|address couldn't be found|mailbox (may have been|is) (removed|disabled|full))", re.I)
+OOO = re.compile(r"(out of (the )?office|away (travelling|on|until)|i'?m away|will (be )?return|back on|"
+                 r"on (annual |parental )?leave|automatic reply|auto-?reply|limited access to email|responses will be delayed)", re.I)
+DECLINE = re.compile(r"(not interested|no thanks|not a fit|we'?ll pass|we will pass|decided against|"
+                     r"(isn't|is not|not) something we('ll| will| would)? consider|remove me|unsubscribe|"
+                     r"don't (contact|email) (me|us)|not for us|no interest)", re.I)
+REFERRED = re.compile(r"(not the right person|(please )?(speak|talk) (to|with)|reach (out to )?(him|her|them)|"
+                      r"(handles|covers|owns|looks after|manages) (all |our )?(this|debt|financ|fund)|now covers|"
+                      r"moved roles|you can reach|better placed|right person|loop(ing)? in|cc'?(ing|ed|'d))", re.I)
+NOT_NOW = re.compile(r"(at the moment|right now|for now|not (a )?priority|not yet|too early|check back|reconnect|"
+                     r"once we('ve| have)?|after (our|the|we)|in a few (months|weeks)|happy to (talk|chat) then|"
+                     r"next (round|year|quarter)|later (this|next) year|fully funded|revisit|circle back|"
+                     r"(in|around|by) (january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]|spring|summer|autumn|the new year))", re.I)
+BOOKED = re.compile(r"(see you (on |then|monday|tuesday|wednesday|thursday|friday|next)|works for (me|us)|"
+                    r"confirmed for|calendar invite|invite (sent|accepted)|booked|that time works|speak (then|on))", re.I)
+
+
+def claret_status(t):
+    """Claret's seven statuses, decided by the latest message that is not ours."""
+    msgs = t["messages"]
+    for m in reversed(msgs):                       # a bounce anywhere after our last real send
+        if BOUNCE.search(m["text"]):
+            return "bounced_ooo", m
+        if m["from"] == "them":
+            break
+    theirs = [m for m in msgs if m["from"] == "them"]
+    if not theirs:
+        return ("meeting_booked", msgs[-1]) if t["_booked"] else ("awaiting_reply", msgs[-1])
+    lt = theirs[-1]
+    x = followup.norm(lt["text"])
+    if OOO.search(x) and msgs[-1] is lt:
+        return "bounced_ooo", lt
+    if DECLINE.search(x):
+        return "declined", lt
+    if REFERRED.search(x) and (re.search(r"@|[A-Z][a-z]+ [A-Z][a-z]+", lt["text"])):
+        return "referred", lt
+    if t["_booked"] or BOOKED.search(x):
+        return "meeting_booked", lt
+    if NOT_NOW.search(x) and "?" not in x:
+        return "not_now", lt
+    return ("live", lt) if msgs[-1]["from"] == "them" else ("awaiting_reply", msgs[-1])
+
+
 def predict(mailbox):
     preds = {}
     for t in threads(mailbox):
-        st = followup.stage(t, TODAY)[0]
-        status = "meeting_booked" if t["_booked"] and st not in ("Declined",) else TO_CLARET.get(st, "awaiting_reply")
-        preds[t["id"]] = {"status": status, "stage": st}
+        status, ev = claret_status(t)
+        preds[t["id"]] = {"status": status, "evidence": f'{ev["from"]} {ev["date"]}: {ev["text"][:200]}'}
     return preds
 
 
