@@ -102,11 +102,66 @@ def claret_status(t):
     return ("live", lt) if msgs[-1]["from"] == "them" else ("awaiting_reply", msgs[-1])
 
 
+from datetime import timedelta
+
+HOLIDAYS = {date(2026, 12, 25), date(2026, 12, 28), date(2027, 1, 1)}   # England and Wales, per README
+MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
+                                      "august", "september", "october", "november", "december"], 1)}
+
+
+def add_wd(d0, n):
+    x = d0
+    while n > 0:
+        x += timedelta(days=1)
+        if x.weekday() < 5 and x not in HOLIDAYS:
+            n -= 1
+    return x
+
+
+def find_date(text, after):
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})", text)
+    if m:
+        return date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    m = re.search(r"(\d{1,2})(?:st|nd|rd|th)? (january|february|march|april|may|june|july|august|september|october|november|december)", text, re.I)
+    if m:
+        mo, dy = MONTHS[m.group(2).lower()], int(m.group(1))
+        y = after.year + (1 if (mo, dy) < (after.month, after.day) else 0)
+        return date(y, mo, dy)
+    return None
+
+
+def next_action(status, t, ev):
+    msgs, d = t["messages"], lambda m: date.fromisoformat(m["date"])
+    if status == "awaiting_reply":
+        last_them = max([i for i, m in enumerate(msgs) if m["from"] == "them"], default=-1)
+        touches = sum(1 for m in msgs[last_them + 1:] if m["from"] == "me")
+        if touches >= 3:
+            return "close_or_try_other_contact", TODAY
+        return "follow_up", add_wd(d(msgs[-1]), 7)
+    if status == "live":
+        return "reply", add_wd(d(ev), 2)
+    if status == "meeting_booked":
+        return "update_crm_stage", TODAY
+    if status == "not_now":
+        when = find_date(ev["text"], d(ev))
+        return "park_until", when or d(ev) + timedelta(days=90)
+    if status == "referred":
+        return "add_contact_and_start_thread", TODAY
+    if status == "declined":
+        e = d(ev)
+        return "close_and_suppress", e.replace(year=e.year + 1)
+    if BOUNCE.search(ev["text"]):
+        return "fix_address", TODAY
+    back = find_date(ev["text"], d(ev))
+    return "retry_after_return", max(add_wd(back, 1), TODAY) if back else TODAY
+
+
 def predict(mailbox):
     preds = {}
     for t in threads(mailbox):
         status, ev = claret_status(t)
-        preds[t["id"]] = {"status": status, "evidence": f'{ev["from"]} {ev["date"]}: {ev["text"][:200]}'}
+        action, due = next_action(status, t, ev)
+        preds[t["id"]] = {"status": status, "action": action, "due_date": due.isoformat(), "evidence": f'{ev["from"]} {ev["date"]}: {ev["text"][:200]}'}
     return preds
 
 
