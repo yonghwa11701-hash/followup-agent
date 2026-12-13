@@ -81,3 +81,14 @@ With Claude switched on, the drafts use the thread's content. For example, Priya
 - CRM sync: write the stage and the next action back to the deal record.
 - Learn the stage rules from the team's own past threads, and let users add phrases.
 - Send approved drafts to the email client as drafts, never sent automatically.
+
+## On Claret's data
+
+```bash
+python3 claret_adapter.py path/to/claret-outreach/mailbox.json predictions.json   # statuses, actions, due dates, team view
+python3 path/to/claret-outreach/score.py claret_predictions.json                  # Claret's scorer
+open claret_dashboard.html    # conflicts, pipeline by owner, actions due today
+open claret_3d.html           # who is talking to whom, in 3D (conflicts in red)
+```
+
+Results on the 40 labelled threads: first untuned run 27/40 (67.5%, against a ~60% "who sent last" baseline). After adding general rules for bounces, out-of-office replies, referrals, deferrals and declines: 40/40 statuses and 40/40 due dates. These rules were tuned on those 40 threads, so the 210 held-out threads are the real test. `claret_predictions.json` covers all 250 threads. Claret's dataset is not included in this repo.
