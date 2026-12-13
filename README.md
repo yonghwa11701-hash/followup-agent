@@ -4,6 +4,8 @@ FollowUp reads a deal team's outreach email threads, works out where each conver
 
 **Live demo:** https://ai-work--followup-agent-web.us-east.modal.run (sample inbox, Claude drafts; paste your own fictional threads at the bottom).
 
+**Pitch deck:** https://ai-work--followup-agent-web.us-east.modal.run/pitch (script and Q&A in [PITCH.md](PITCH.md)) · **Team view on Claret's mailbox:** https://ai-work--followup-agent-web.us-east.modal.run/claret
+
 ## Why
 
 Deal teams send a lot of first-touch outreach. Replies arrive at different times, some people ask to talk "after the board meeting", some go quiet, and a few ask a direct question that sits unanswered. Without a tracker, warm leads go cold because nobody remembered whose move it was. FollowUp answers two questions for every thread: where does this stand, and what should we send next?
