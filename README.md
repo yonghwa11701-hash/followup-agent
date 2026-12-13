@@ -1,0 +1,77 @@
+# FollowUp
+
+FollowUp reads a deal team's outreach email threads, works out where each conversation stands, and drafts the next follow-up for a person to approve.
+
+## Why
+
+Deal teams send a lot of first-touch outreach. Replies arrive at different times, some people ask to talk "after the board meeting", some go quiet, and a few ask a direct question that sits unanswered. Without a tracker, warm leads go cold because nobody remembered whose move it was. FollowUp answers two questions for every thread: where does this stand, and what should we send next?
+
+## How it works
+
+1. **Stage (rules, no model).** Each thread is placed in one stage: we owe a reply, no reply yet, warm (they asked to resume later), meeting booked, waiting, cold, or declined. Every stage comes with the exact line from the thread that triggered it, so the person can see why.
+2. **Draft (Claude).** For threads that need action, Claude writes a short follow-up using only facts in the thread. If Claude is unavailable, a plain template is used instead, and the report says which one wrote it.
+3. **Check.** Every number and capitalised name in the draft is compared with the thread. Anything that does not appear in the thread is flagged, for example a rate or a colleague's name the model made up.
+4. **Approve.** The output is a report (`report.html`) with Approve and Skip buttons on each draft. Nothing is sent.
+
+Stage rules in brief:
+
+| Stage | Trigger |
+|---|---|
+| Declined | They wrote "not interested", "no thanks", "not a fit", "we'll pass" |
+| Meeting booked | They wrote "confirmed for", "calendar invite", "booked", "see you on" |
+| We owe a reply | The last message is theirs |
+| Warm: resume later | Their last message names a later time ("after our board meeting", "next quarter") |
+| Cold | 3 or more of our messages in a row with no reply |
+| No reply yet | 5 or more days since our last message |
+| Waiting | Less than 5 days since our last message |
+
+The thresholds are `NUDGE_DAYS` and `MAX_NUDGES` at the top of `followup.py`.
+
+## Quickstart
+
+Needs Python 3.9+ and no extra packages. Drafting with Claude needs the `claude` CLI installed and signed in.
+
+```bash
+python3 followup.py --today 2026-12-13              # stages + Claude drafts
+python3 followup.py --today 2026-12-13 --offline    # stages + template drafts, no model
+python3 followup.py my_inbox.json                   # your own threads, today's date
+open report.html                                    # review, approve or skip
+python3 -m pytest -q test_followup.py               # 4 tests
+```
+
+Input format (`sample_inbox.json`): a list of threads, each with `id`, `contact`, `company`, `subject` and `messages` (`from` = `me` or `them`, `date` as YYYY-MM-DD, `text`).
+
+## Sample output
+
+Offline run on the sample inbox, 13 December 2026:
+
+```
+[Their move answered: we owe a reply] Priya Shah (Northgate Robotics): Reply owed by us: answer their question.
+   draft: Hi Priya, thanks for your question. I will send that over today. Best, | flags: none
+[No reply yet] Tom Becker (Lumen Health): Nudge: 18 days since our last message.
+   draft: Hi Tom, following up on my note about growth capital for lumen. Is this worth a short call? Best, | flags: none
+[Warm: they asked to resume later] Oliver Grant (Stackline AI): Check back at the time they named.
+   draft: Hi Oliver, following up on my note about debt alongside your seed. Is this worth a short call? Best, | flags: none
+[Meeting booked] James Okafor (Fernway Logistics): No chase. Send prep note before the meeting.
+   draft: Hi James, looking forward to our call. I will send a short agenda the day before. Best, | flags: none
+[Cold] Ana Costa (Brightline Energy): Stop chasing: 3 messages with no reply.
+[Declined] Mei Lin (Quarry Bio): No follow-up. Log reason and revisit in 6 months.
+Wrote report.html
+```
+
+With Claude switched on, the drafts use the thread's content (for example, Priya asked for typical terms and an example covenant package, so the draft says these will follow without inventing any figures). Each report card shows the stage, the evidence line, the draft, any checker flags and which engine wrote it.
+
+## Limits
+
+- The sample threads are fictional. No real people, companies or terms.
+- The stage rules are English regular expressions. They will miss phrasing they do not list (for example "let's revisit in spring") and do not handle other languages.
+- The checker catches invented names and numbers, not invented claims in plain words (for example a promise we cannot keep). The person approving is still the final check.
+- Input is a JSON file. There is no Gmail or Outlook connector yet.
+- Approve and Skip only mark the card in the report; they do not save state between runs.
+
+## Next steps
+
+- Read-only Outlook and Gmail connector, so threads come straight from the team's inbox.
+- CRM sync: write the stage and the next action back to the deal record.
+- Learn the stage rules from the team's own past threads, and let users add phrases.
+- Send approved drafts to the email client as drafts, never sent automatically.
