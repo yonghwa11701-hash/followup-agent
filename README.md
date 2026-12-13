@@ -92,3 +92,13 @@ open claret_3d.html           # who is talking to whom, in 3D (conflicts in red)
 ```
 
 Results on the 40 labelled threads: first untuned run 27/40 (67.5%, against a ~60% "who sent last" baseline). After adding general rules for bounces, out-of-office replies, referrals, deferrals and declines: 40/40 statuses and 40/40 due dates. These rules were tuned on those 40 threads, so the 210 held-out threads are the real test. `claret_predictions.json` covers all 250 threads. Claret's dataset is not included in this repo.
+
+## Optional: relationship graph in TuringDB (added after the 12:15 deadline)
+
+```bash
+pip install turingdb      # Business Source License 1.1 (source-available, not OSI open source)
+python3 claret_graph.py path/to/claret-outreach   # writes claret_graph_results.json
+python3 claret_adapter.py path/to/claret-outreach/mailbox.json predictions.json
+```
+
+The graph holds teammates, companies, VC firms, who emailed whom, who invested in whom and which teammate knows which VC partner. Cypher queries find the 19 companies emailed by two or more teammates (matching the dashboard's own count) and, for 125 stalled companies, the strongest warm-intro route through an investor's partner. When `claret_graph_results.json` is present, each thread's next action carries a conflict or warm-intro note (68 threads). Statuses and due dates are unchanged. The version submitted at the deadline is tagged `submitted-12-15`.
