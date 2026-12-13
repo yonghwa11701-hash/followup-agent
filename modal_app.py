@@ -19,7 +19,7 @@ app = modal.App("followup-agent", image=image)
 FORM = """<form method=post style="max-width:860px;margin:2rem auto;padding:0 1rem;font:15px system-ui">
 <h2>Try your own threads</h2><p>Paste an inbox in the same JSON format as
 <a href="https://github.com/yonghwa11701-hash/followup-agent/blob/main/sample_inbox.json">sample_inbox.json</a>.
-Use fictional or anonymised threads only.</p>
+Up to 20 threads. Use fictional or anonymised threads only.</p>
 <textarea name=inbox rows=10 style="width:100%;font:13px monospace">{sample}</textarea>
 <p><button type=submit>Run FollowUp</button></p></form>"""
 
@@ -57,6 +57,9 @@ def web():
             data = json.loads(inbox)
         except json.JSONDecodeError as e:
             return HTMLResponse(f"<p>That is not valid JSON: {html.escape(str(e))}</p>", status_code=400)
+        threads = data.get("threads", []) if isinstance(data, dict) else data
+        if not isinstance(threads, list) or len(threads) > 20:
+            return HTMLResponse("<p>The demo takes a list of up to 20 threads.</p>", status_code=400)
         try:
             return page(data, date.today())
         except (KeyError, TypeError, ValueError) as e:

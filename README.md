@@ -57,6 +57,7 @@ Offline run on the sample inbox, 13 December 2026:
    draft: Hi Oliver, following up on my note about debt alongside your seed. Is this worth a short call? Best, | flags: none
 [Meeting booked] James Okafor (Fernway Logistics): No chase. Send prep note before the meeting.
    draft: Hi James, looking forward to our call. I will send a short agenda the day before. Best, | flags: none
+[Waiting] Ravi Menon (Tidewater Analytics): Too soon to chase (2 days).
 [Cold] Ana Costa (Brightline Energy): Stop chasing: 3 messages with no reply.
 [Declined] Mei Lin (Quarry Bio): No follow-up. Log reason and revisit in 6 months.
 Wrote report.html

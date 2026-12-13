@@ -187,15 +187,20 @@ def to_html(rows, today):
         cards.append(f"<div class=card><h3>{html.escape(r['contact'])} · {html.escape(r['company'])}</h3>"
                      f"<p class=st>{html.escape(r['stage'])}</p><p>{html.escape(r['action'])}</p>"
                      f"<p class=ev>Evidence: {html.escape(r['evidence'])}</p>{dr}</div>")
+    counts = {}
+    for r in rows:
+        counts[r["stage"]] = counts.get(r["stage"], 0) + 1
+    summary = " · ".join(f"{html.escape(k)}: {v}" for k, v in counts.items())
     return f"""<!DOCTYPE html><html><head><meta charset=utf-8><title>FollowUp</title><style>
 body{{font:15px/1.45 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}}
 .card{{border:1px solid #ddd;border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}}
 .card.ok{{border-color:#2a7d46;background:#f3faf5}} .card.skip{{opacity:.45}}
 h3{{margin:0 0 .3rem}} .st{{font-weight:600;color:#7a4b00;margin:.2rem 0}} .ev{{color:#555;font-size:13px}}
 pre{{white-space:pre-wrap;background:#f6f6f6;padding:.8rem;border-radius:6px;font:14px/1.45 system-ui}}
-.flags{{color:#a11;font-size:13px}} .flags .ok{{color:#2a7d46}} .eng{{font-size:12px;color:#777}}
+.sum{{color:#555;font-size:14px}} .flags{{color:#a11;font-size:13px}} .flags .ok{{color:#2a7d46}} .eng{{font-size:12px;color:#777}}
 button{{margin-right:.5rem;padding:.35rem .9rem;border-radius:6px;border:1px solid #999;background:#fff;cursor:pointer}}
 </style></head><body><h1>FollowUp</h1><p>{len(rows)} conversations, as of {today}. Nothing is sent without your approval.</p>
+<p class=sum>{summary}</p>
 {''.join(cards)}</body></html>"""
 
 

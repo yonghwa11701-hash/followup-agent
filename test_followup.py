@@ -13,6 +13,7 @@ def test_stages():
     assert stage(T["T4"], TODAY)[0] == "Meeting booked"
     assert stage(T["T5"], TODAY)[0] == "Declined"
     assert stage(T["T6"], TODAY)[0] == "Warm: they asked to resume later"
+    assert stage(T["T7"], TODAY)[0] == "Waiting"
 
 
 def test_evidence_is_a_real_quote():
