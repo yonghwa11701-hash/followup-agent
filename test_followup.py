@@ -80,3 +80,15 @@ def test_each_stage_gets_its_own_template():
     assert "your question" in template(T["T1"], "We owe a reply")
     assert "agenda" in template(T["T4"], "Meeting booked")
     assert "following up" in template(T["T2"], "No reply yet")
+
+
+def test_claret_statuses_and_working_days():
+    from datetime import date
+    import followup as f
+    T = date(2026, 12, 13)
+    th = lambda *m: {"contact": "A B", "company": "C", "subject": "x",
+                     "messages": [{"from": a, "date": b, "text": c} for a, b, c in m]}
+    assert f.stage(th(("me", "2026-12-01", "hi"), ("them", "2026-12-02", "I am out of the office until 5 January.")), T)[0] == "Bounced / OOO"
+    assert f.stage(th(("me", "2026-12-01", "hi"), ("them", "2026-12-02", "Please speak to my colleague Sara.")), T)[0] == "Referred"
+    assert f.stage(th(("me", "2026-12-07", "hi")), T)[0] == "Waiting"        # 5 working days
+    assert f.stage(th(("me", "2026-12-01", "hi")), T)[0] == "No reply yet"   # 8 working days

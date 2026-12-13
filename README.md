@@ -10,7 +10,7 @@ Deal teams send a lot of first-touch outreach. Replies arrive at different times
 
 ## How it works
 
-1. **Stage (rules, no model).** Each thread is placed in one stage: we owe a reply, no reply yet, warm (they asked to resume later), meeting booked, waiting, cold, or declined. Every stage comes with the exact line from the thread that triggered it, so the person can see why.
+1. **Stage (rules, no model).** Each thread is placed in one stage: we owe a reply, no reply yet, referred, bounced/out of office, warm (they asked to resume later), meeting booked, waiting, cold, or declined. Every stage comes with the exact line from the thread that triggered it, so the person can see why.
 2. **Draft (Claude).** For threads that need action, Claude writes a short follow-up using only facts in the thread. If Claude is unavailable, a plain template is used instead, and the report says which one wrote it.
 3. **Check.** Every number and capitalised name in the draft is compared with the thread. Anything that does not appear in the thread is flagged, for example a rate or a colleague's name the model made up.
 4. **Approve.** The output is a report (`report.html`) with Approve and Skip buttons on each draft. Nothing is sent.
@@ -24,8 +24,10 @@ Stage rules in brief:
 | We owe a reply | The last message is theirs |
 | Warm: resume later | Their latest message names a later time ("after our board meeting", "next quarter", "revisit in spring") |
 | Cold | 3 or more of our messages in a row with no reply |
-| No reply yet | 5 or more days since our last message |
-| Waiting | Less than 5 days since our last message |
+| Bounced / OOO | Their latest message is an out-of-office, auto-reply or delivery failure |
+| Referred | They point us to someone else ("speak to my colleague…") |
+| No reply yet | 7 or more working days since our last message (Claret's default) |
+| Waiting | Fewer than 7 working days since our last message |
 
 The thresholds are `NUDGE_DAYS` and `MAX_NUDGES` at the top of `followup.py`.
 

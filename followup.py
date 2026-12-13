@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-NUDGE_DAYS = 5      # chase if no movement for this many days
+NUDGE_DAYS = 7      # chase after this many WORKING days with no movement (Claret default)
 MAX_NUDGES = 3      # after this many unanswered messages, stop and mark cold
 MODEL = os.environ.get("FOLLOWUP_MODEL", "claude-sonnet-5-5")
 
@@ -24,11 +24,23 @@ LATER = re.compile(r"\b(after (our|the|my) [a-z ]+|pick this up|revisit|circle b
                    r"(in )?(early|mid|late) [A-Z][a-z]+|next (week|month|quarter|year)|in the new year|"
                    r"in (the )?(spring|summer|autumn|fall|winter|january|february|march|april|may|june|july|"
                    r"august|september|october|november|december|q[1-4]))\b", re.I)
+BOUNCE = re.compile(r"\b(out of (the )?office|auto-?reply|automatic reply|undeliverable|delivery (has )?failed|returned to sender|mailbox (is )?(full|unavailable)|on (annual )?leave until)\b", re.I)
+REFERRED = re.compile(r"\b(speak to|talk to|reach out to|get in touch with|contact) (my colleague|our|[A-Z][a-z]+)|\b(looping in|cc'?ing|better person|right person)\b", re.I)
 ASK = re.compile(r"\?|\b(could you|can you|please send|send over)\b", re.I)
 
 
 def d(s):
     return date.fromisoformat(s)
+
+
+def working_days(a, b):
+    """Mon-Fri days from a (exclusive) to b (inclusive)."""
+    from datetime import timedelta
+    n, x = 0, a
+    while x < b:
+        x += timedelta(days=1)
+        n += x.weekday() < 5
+    return n
 
 
 def norm(text):
@@ -61,6 +73,10 @@ def stage(thread, today):
         return "Declined", "No follow-up. Log reason and revisit in 6 months.", quote(latest), days
     if latest and BOOKED.search(lt):
         return "Meeting booked", "No chase. Send prep note before the meeting.", quote(latest), days
+    if latest and last["from"] == "them" and BOUNCE.search(lt):
+        return "Bounced / OOO", "Fix the address, or retry after their return date.", quote(latest), days
+    if latest and last["from"] == "them" and REFERRED.search(lt):
+        return "Referred", "Add the new contact and start a thread with them.", quote(latest), days
     if last["from"] == "them":
         act = "Reply owed by us: answer their question." if ASK.search(lt) else "Reply owed by us."
         return "We owe a reply", act, quote(last), days
@@ -68,8 +84,9 @@ def stage(thread, today):
         return "Warm: they asked to resume later", "Check back at the time they named.", quote(theirs[-1]), days
     if trailing_mine >= MAX_NUDGES:
         return "Cold", f"Stop chasing: {trailing_mine} messages with no reply.", quote(last), days
-    if days >= NUDGE_DAYS:
-        return "No reply yet", f"Nudge: {days} days since our last message.", quote(last), days
+    wdays = working_days(d(last["date"]), today)
+    if wdays >= NUDGE_DAYS:
+        return "No reply yet", f"Nudge: {wdays} working days since our last message.", quote(last), days
     return "Waiting", f"Too soon to chase ({days} days).", quote(last), days
 
 

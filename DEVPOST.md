@@ -12,7 +12,7 @@ Reads a deal team's outreach threads, says where each one stands with the line t
 Deal teams at growth lenders send a lot of first-touch outreach. Replies come back at different times: one founder asks for terms, another says "after our board meeting", a third goes quiet. Without a tracker, nobody is sure whose move it is, and warm leads go cold. The client challenge asked for an agent that reads outreach email, works out where every conversation stands, and drafts the next follow-up.
 
 ### What it does
-FollowUp reads a set of email threads and puts each one in a stage: we owe a reply, no reply yet, warm (they asked to resume later), meeting booked, waiting, cold, or declined. Each stage shows the exact line from the thread that triggered it. For threads that need action, Claude drafts a short follow-up using only facts in the thread. A checker then flags any number or name in the draft that does not appear in the thread. The result is a report with Approve and Skip on each draft. Nothing is sent automatically.
+FollowUp reads a set of email threads and puts each one in a stage: we owe a reply, no reply yet, referred, bounced/out of office, warm (they asked to resume later), meeting booked, waiting, cold, or declined. Each stage shows the exact line from the thread that triggered it. For threads that need action, Claude drafts a short follow-up using only facts in the thread. A checker then flags any number or name in the draft that does not appear in the thread. The result is a report with Approve and Skip on each draft. Nothing is sent automatically.
 
 ### How we built it
 Python, standard library only. Stages come from plain rules (regular expressions plus day counts), so they are fast, testable and explainable, and every stage carries a quoted evidence line. Drafts come from Claude via the Claude Code CLI in headless mode, run in parallel, with a template fallback when the model is unavailable. The fact checker compares numbers and capitalised words in the draft against the thread. Four tests cover the stages, the evidence quotes, the checker and which threads get drafts. The demo uses six fictional threads.
@@ -33,7 +33,7 @@ Rules for the decision and a model for the wording is a good split for client wo
 - Push approved drafts into the email client as drafts, never sent automatically.
 
 ### Limits
-The sample data is fictional. Stage rules are English regular expressions and will miss phrasing they do not list. The checker catches invented names and numbers, not every invented claim, so a person approves each draft. No email connector yet.
+Built and tested on our own fictional threads, not yet on Claret's mailbox.json, so there is no score.py accuracy yet. Now covered: Referred and Bounced/OOO statuses and Claret's 7-working-day follow-up rule. Not yet covered: drafts in each sender's tone, and the team pipeline and conflicts views. These are the next steps. Stage rules are English regular expressions and will miss phrasing they do not list. The checker catches invented names and numbers, not every invented claim, so a person approves each draft. No email connector yet.
 
 ## Built with
 Python, Claude
