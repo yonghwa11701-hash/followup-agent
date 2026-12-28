@@ -454,6 +454,20 @@ function computeEffective(t) {
   return { ...t, effAction: action, effDue: due, effReason: reason, isDueToday, overdueDays };
 }
 
+const CURRENCY = { "£": "GBP", "$": "USD", "€": "EUR", gbp: "GBP", usd: "USD", eur: "EUR" };
+const SCALE = { k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, mm: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9 };
+const AMOUNT = String.raw`(\d[\d,]*(?:\.\d+)?)(?:\s?(thousand|million|billion|mn|mm|bn|k|m|b)\b)?`;
+const CLAIM = /\b(signed|approved|agreed|confirmed|finalised|finalized|guaranteed?|attached|enclosed)\b/gi;
+
+// Same rules as money() and check() in followup.py
+function moneyJS(text) {
+  const re = new RegExp(String.raw`(?:([£$€])\s?|\b(gbp|usd|eur)\s?)` + AMOUNT + String.raw`|\b` + AMOUNT + String.raw`\s?(gbp|usd|eur)\b`, "gi");
+  return [...text.matchAll(re)].map(([shown, sym, code, n1, s1, n2, s2, code2]) => {
+    const value = Number((n1 || n2).replace(/,/g, "")) * (SCALE[(s1 || s2 || "").toLowerCase()] || 1);
+    return { shown, key: `${CURRENCY[(sym || code || code2).toLowerCase()]} ${value.toFixed(2)}` };
+  });
+}
+
 function checkDraftJS(draft, t) {
   const srcParts = [
     t.contact || "", t.company || "", t.subject || "", t.reason || "",
@@ -480,16 +494,25 @@ function checkDraftJS(draft, t) {
   }
 
   const flags = [];
-  for (const num of new Set((draft.match(/\d+(?:[.,]\d+)?%?/g) || []))) {
+  let plain = draft;
+  const known = new Set(moneyJS(src).map(x => x.key));
+  for (const { shown, key } of moneyJS(draft)) {
+    if (!known.has(key)) flags.push(`amount '${shown}' not in thread`);
+    plain = plain.replace(shown, " ");
+  }
+  const claims = text => new Set((text.match(CLAIM) || []).map(x => x.toLowerCase()));
+  const said = claims(src);
+  for (const c of claims(draft)) if (!said.has(c)) flags.push(`claim '${c}' not in thread`);
+  for (const num of new Set((plain.match(/\d+(?:[.,]\d+)?%?/g) || []))) {
     const clean = num.replace(/[%,]/g, "");
     if (!srcNums.has(clean)) flags.push(`number '${num}' not in thread`);
   }
   const midNames = new Set();
   const reCap = /\b([A-Z][a-zA-Z]+)\b/g;
   let m;
-  while ((m = reCap.exec(draft)) !== null) {
+  while ((m = reCap.exec(plain)) !== null) {
     const w = m[1];
-    const before = draft.slice(Math.max(0, m.index - 2), m.index);
+    const before = plain.slice(Math.max(0, m.index - 2), m.index);
     const atStart = m.index === 0 || /[.!?:\n]\s*$/.test(before);
     if (!atStart && !ALLOW_WORDS.has(w) && !srcWords.has(w)) {
       midNames.add(w);
@@ -842,7 +865,7 @@ function renderToday(effRows) {
           <div class="draft-meta-row" style="margin-bottom:.5rem"><strong>Sender tone:</strong> ${esc(dm.tone)} · <strong>Engine:</strong> ${esc(dm.engine)} · <strong>Mode:</strong> Stage draft (nothing auto-sent)</div>
           <textarea class="draft-box js-draft-edit" data-id="${esc(r.id)}">${esc(draftBody)}</textarea>
           <div class="${flags.length ? "check-bad" : "check-ok"}" id="chk-${esc(r.id)}">
-            ${flags.length ? `Checker flags: ${esc(flags.join("; "))}` : "Fact-check OK: all numbers and names match thread / signal / signature."}
+            ${flags.length ? `Checker flags: ${esc(flags.join("; "))}` : "No unsupported numbers, amounts, names or claims found. Check the meaning before sending."}
           </div>
           <div class="card-actions">
             <button class="btn btn-sm js-copy-draft" data-id="${esc(r.id)}" type="button">Copy email</button>
@@ -882,7 +905,7 @@ function renderToday(effRows) {
       const flags = checkDraftJS(ta.value, t);
       const el = document.getElementById(`chk-${id}`);
       el.className = flags.length ? "check-bad" : "check-ok";
-      el.textContent = flags.length ? `Checker flags: ${flags.join("; ")}` : "Fact-check OK: all numbers and names match thread / signal / signature.";
+      el.textContent = flags.length ? `Checker flags: ${flags.join("; ")}` : "No unsupported numbers, amounts, names or claims found. Check the meaning before sending.";
     };
   });
 }

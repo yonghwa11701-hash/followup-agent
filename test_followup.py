@@ -92,3 +92,32 @@ def test_claret_statuses_and_working_days():
     assert f.stage(th(("me", "2026-12-01", "hi"), ("them", "2026-12-02", "Please speak to my colleague Sara.")), T)[0] == "Referred"
     assert f.stage(th(("me", "2026-12-07", "hi")), T)[0] == "Waiting"        # 5 working days
     assert f.stage(th(("me", "2026-12-01", "hi")), T)[0] == "No reply yet"   # 8 working days
+
+
+def test_checker_flags_changed_currency_or_scale():
+    t = _t(("me", "2026-11-01", "We can offer £5.75m over 36 months."), ("them", "2026-11-02", "Tell me more?"))
+    assert check("Hi Sam, the $5.75m facility runs over 36 months. Best,", t) == ["amount '$5.75m' not in thread"]
+    assert check("Hi Sam, the £5.75bn facility. Best,", t) == ["amount '£5.75bn' not in thread"]
+    for same in ("£5.75m", "£5.75 million", "£5,750,000", "GBP 5.75m", "5.75m GBP"):
+        assert check(f"Hi Sam, the {same} facility. Best,", t) == [], same
+
+
+def test_checker_flags_amount_when_thread_has_no_currency():
+    t = _t(("them", "2026-11-02", "We want about 5m."))
+    assert check("Hi Sam, on the £5m. Best,", t) == ["amount '£5m' not in thread"]
+    assert check("Hi Sam, on the 5m. Best,", t) == []
+
+
+def test_checker_flags_unsupported_claims():
+    t = _t(("me", "2026-11-01", "Shall I send the covenant package?"), ("them", "2026-11-02", "Yes please."))
+    assert check("Hi Sam, the covenant has been signed. Best,", t) == ["claim 'signed' not in thread"]
+    assert check("Hi Sam, terms are attached and approved. Best,", t) == [
+        "claim 'approved' not in thread", "claim 'attached' not in thread"]
+    t2 = _t(("them", "2026-11-02", "The covenant was signed on Monday."))
+    assert check("Hi Sam, good to hear it was signed. Best,", t2) == []
+
+
+def test_checker_accepts_a_message_date_written_out():
+    t = _t(("them", "2026-12-11", "Can we talk?"))
+    assert check("Hi Sam, thanks for your note of 11 December. Best,", t) == []
+    assert check("Hi Sam, thanks for your note of 12 December. Best,", t) == ["number '12' not in thread"]
