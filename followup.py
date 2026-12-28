@@ -9,7 +9,7 @@ Design (reused from an earlier evidence-tracing agent):
 
 Usage: python3 followup.py [inbox.json] [--today YYYY-MM-DD] [--offline]
 """
-import json, os, re, subprocess, sys, html, urllib.request
+import json, os, re, subprocess, sys, html, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
@@ -102,6 +102,23 @@ def template(thread, st):
     return f"Hi {first}, following up on my note about {thread['subject'][:1].lower() + thread['subject'][1:]}. Is this worth a short call? Best,"
 
 
+def failure(e):
+    """A short, safe reason for a failed model call: no request contents or keys."""
+    if isinstance(e, urllib.error.HTTPError):
+        return f"HTTP {e.code}"
+    if isinstance(e, FileNotFoundError):
+        return "claude command not found"
+    if isinstance(e, (TimeoutError, subprocess.TimeoutExpired)):
+        return "timed out"
+    return type(e).__name__
+
+
+def unavailable(why, where):
+    """Report a failed model call and return the label shown beside the template draft."""
+    print(f"warning: model call failed for {where}: {why}; using a template draft", file=sys.stderr)
+    return f"template (model unavailable: {why})"
+
+
 def draft(thread, st, action, offline):
     if offline:
         return template(thread, st), "template"
@@ -130,17 +147,19 @@ def draft(thread, st, action, offline):
                 out = "".join(b.get("text", "") for b in json.load(resp)["content"]).strip()
             if out:
                 return out, "claude"
-        except Exception:
-            pass
-        return template(thread, st), "template (model unavailable)"
+            why = "empty reply"
+        except Exception as e:  # keep the run going, but say what failed
+            why = failure(e)
+        return template(thread, st), unavailable(why, thread["id"])
     try:
         r = subprocess.run(["claude", "-p", prompt, "--tools", ""], capture_output=True, text=True, timeout=120)
         out = r.stdout.strip()
         if r.returncode == 0 and out:
             return out, "claude"
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-    return template(thread, st), "template (model unavailable)"
+        why = f"claude exited with code {r.returncode}" if r.returncode else "empty reply"
+    except (OSError, subprocess.TimeoutExpired) as e:
+        why = failure(e)
+    return template(thread, st), unavailable(why, thread["id"])
 
 
 ALLOWED = {"Hi", "Best", "Thanks", "Thank", "I", "We", "Our", "Looking", "Happy", "Great", "Would",
