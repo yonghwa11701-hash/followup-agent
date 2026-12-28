@@ -642,6 +642,8 @@ def _check_draft_text(draft, t, extra_text=""):
 
 
 def _claude_draft(t, pred, style, base_draft, signal=None):
+    """Return (draft, engine). If Claude fails, keep base_draft and say why in engine."""
+    reasons = []
     convo = "\n".join(f"[{m['from']} {m['date']}] {m['text']}" for m in t["messages"])
     ex = "\n---\n".join(style.get("exemplars") or [])
     prompt = (
@@ -666,16 +668,18 @@ def _claude_draft(t, pred, style, base_draft, signal=None):
             with urllib.request.urlopen(req, timeout=45) as resp:
                 out = "".join(b.get("text", "") for b in json.load(resp)["content"]).strip()
             if out:
-                return out
-        except Exception:
-            pass
+                return out, "claude"
+            reasons.append("API: empty reply")
+        except Exception as e:  # fall through to the CLI, but keep the reason
+            reasons.append(f"API: {followup.failure(e)}")
     try:
         r = subprocess.run(["claude", "-p", prompt, "--tools", ""], capture_output=True, text=True, timeout=60)
         if r.returncode == 0 and r.stdout.strip():
-            return r.stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-    return base_draft
+            return r.stdout.strip(), "claude"
+        reasons.append(f"CLI: claude exited with code {r.returncode}" if r.returncode else "CLI: empty reply")
+    except (OSError, subprocess.TimeoutExpired) as e:
+        reasons.append(f"CLI: {followup.failure(e)}")
+    return base_draft, followup.unavailable("; ".join(reasons), t["id"])
 
 
 def _deferral_recall(t):
@@ -750,8 +754,7 @@ def draft_for(t, p, style, signal=None, warm_intro=None, use_claude=False):
     draft_text = f"{gr} {who},\n\n{body}\n\n{sg},\n{sig_block}"
     engine = "sender-tone-template"
     if use_claude:
-        draft_text = _claude_draft(t, p, style, draft_text, signal)
-        engine = "claude"
+        draft_text, engine = _claude_draft(t, p, style, draft_text, signal)
     flags = _check_draft_text(draft_text, t, " ".join(extra_ctx))
     return {
         "to": to_addr,
