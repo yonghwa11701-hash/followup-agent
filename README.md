@@ -2,9 +2,14 @@
 
 FollowUp turns a lending team’s outreach inbox into a daily list of who needs a reply, when to follow up, and why. It was submitted to the Algosoup FDE Hackathon for Claret Capital Partners’ outreach challenge.
 
-**Live demo:** https://ai-work--followup-agent-web.us-east.modal.run (sample inbox, Claude drafts; paste your own fictional threads at the bottom).
+**Demo:** the hosted demo is offline. To see the same pages locally, clone the repository and open these files in a browser:
 
-**Pitch deck:** https://ai-work--followup-agent-web.us-east.modal.run/pitch (script and Q&A in [PITCH.md](PITCH.md)) · **Team view:** https://ai-work--followup-agent-web.us-east.modal.run/claret · **Step-by-step replay:** https://ai-work--followup-agent-web.us-east.modal.run/agent · **3D graph:** https://ai-work--followup-agent-web.us-east.modal.run/3d
+- `claret_dashboard.html`: team view
+- `claret_agent.html`: step-by-step replay
+- `claret_3d.html`: 3D graph
+- `pitch.html`: pitch deck (script and Q&A in [PITCH.md](PITCH.md))
+
+The [Quickstart](#quickstart) runs the sample inbox.
 
 ## Why
 
