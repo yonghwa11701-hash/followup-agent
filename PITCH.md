@@ -1,6 +1,6 @@
 # FollowUp: 3-minute pitch script
 
-Deck: https://ai-work--followup-agent-web.us-east.modal.run/pitch (arrow keys or click; `f` for full screen).
+Deck: open `pitch.html` in a browser (arrow keys or click; `f` for full screen).
 Live demo: `/` (sample inbox, Claude drafts), `/claret` (team view on Claret's mailbox), `/agent` (step-by-step replay), and `/3d` (relationship graph).
 
 | Slide | Time | Say |

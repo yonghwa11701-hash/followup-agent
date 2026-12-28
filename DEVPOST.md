@@ -55,6 +55,7 @@ Python, HTML/CSS/JavaScript, Claude (Messages API / CLI), Modal, TuringDB, GitHu
 
 ## Links
 - Repo: https://github.com/yonghwa11701-hash/followup-agent
+- The hosted pages below are now offline; the same pages are HTML files in this repository.
 - Live sample: https://ai-work--followup-agent-web.us-east.modal.run
 - Pitch deck: https://ai-work--followup-agent-web.us-east.modal.run/pitch
 - Team dashboard: https://ai-work--followup-agent-web.us-east.modal.run/claret
