@@ -4,7 +4,7 @@ and drafts the next follow-up for a person to approve.
 Design (reused from an earlier evidence-tracing agent):
   1. Stage: deterministic rules, each backed by a quoted line from the thread.
   2. Draft: Claude writes the follow-up (headless `claude -p`; template fallback offline).
-  3. Check: every number and name in the draft must appear in the thread, or it is flagged.
+  3. Check: numbers, amounts, names and claims such as "signed" must appear in the thread, or they are flagged.
   4. A person approves, edits or skips each draft. Nothing is sent automatically.
 
 Usage: python3 followup.py [inbox.json] [--today YYYY-MM-DD] [--offline]
@@ -152,20 +152,53 @@ ALLOWED = {"Hi", "Best", "Thanks", "Thank", "I", "We", "Our", "Looking", "Happy"
            "September", "October", "November", "December", "Ahead", "Best", "Speak", "To", "Talk", "Warm"}
 
 
+CURRENCY = {"£": "GBP", "$": "USD", "€": "EUR", "gbp": "GBP", "usd": "USD", "eur": "EUR"}
+SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "mm": 1e6, "million": 1e6,
+         "b": 1e9, "bn": 1e9, "billion": 1e9}
+_AMOUNT = r"(\d[\d,]*(?:\.\d+)?)(?:\s?(thousand|million|billion|mn|mm|bn|k|m|b)\b)?"
+MONEY = re.compile(r"(?:([£$€])\s?|\b(gbp|usd|eur)\s?)" + _AMOUNT + r"|\b" + _AMOUNT + r"\s?(gbp|usd|eur)\b", re.I)
+# Statements that something has happened or is promised. The draft may only repeat them, not introduce them.
+CLAIM = re.compile(r"\b(signed|approved|agreed|confirmed|finalised|finalized|guaranteed?|attached|enclosed)\b", re.I)
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
+
+
+def money(text):
+    """Return [(matched text, (currency, value))], so "£5.75m" equals "GBP 5,750,000" but not "$5.75m"."""
+    out = []
+    for m in MONEY.finditer(text):
+        sym, code, n1, s1, n2, s2, code2 = m.groups()
+        cur = CURRENCY[(sym or code or code2).lower()]
+        value = float((n1 or n2).replace(",", "")) * SCALE.get((s1 or s2 or "").lower(), 1)
+        out.append((m.group(0), (cur, round(value, 2))))
+    return out
+
+
 def check(text, thread):
-    """Flag numbers and capitalised names in the draft that never appear in the thread."""
+    """Flag numbers, amounts, names and claims in the draft that never appear in the thread."""
     src = " ".join([thread["contact"], thread["company"], thread["subject"]] +
                    [m["text"] for m in thread["messages"]])
     words = set(re.findall(r"[A-Za-z]+", src))
     flags = []
-    for n in set(re.findall(r"\d[\d,.:%]*", text)):
+    plain = text  # what is left for the plain number check
+    known = {amount for _, amount in money(src)}
+    for shown, amount in money(text):
+        if amount not in known:
+            flags.append(f"amount '{shown}' not in thread")
+        plain = plain.replace(shown, " ", 1)
+    for m in thread["messages"]:  # "11 December" is fine when a message has that date
+        sent = d(m["date"])
+        plain = re.sub(rf"\b{sent.day} {MONTHS[sent.month - 1]}\b", " ", plain)
+    said = {c.lower() for c in CLAIM.findall(src)}
+    flags += [f"claim '{c}' not in thread" for c in {c.lower() for c in CLAIM.findall(text)} - said]
+    for n in set(re.findall(r"\d[\d,.:%]*", plain)):
         n = n.rstrip(".,:")
         if n and not re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d])", src):
             flags.append(f"number '{n}' not in thread")
     # Skip capitalised words that only start a sentence or line; check mid-sentence names.
-    starts = set(re.findall(r"(?:^|[.!?:]\s+|\n\s*)([A-Z][a-zA-Z]+)", text))
-    mid = set(re.findall(r"(?<![.!?:\n])\s([A-Z][a-zA-Z]+)\b", text))
-    for w in sorted(mid | (set(re.findall(r"\b[A-Z][a-zA-Z]+\b", text)) - starts)):
+    starts = set(re.findall(r"(?:^|[.!?:]\s+|\n\s*)([A-Z][a-zA-Z]+)", plain))
+    mid = set(re.findall(r"(?<![.!?:\n])\s([A-Z][a-zA-Z]+)\b", plain))
+    for w in sorted(mid | (set(re.findall(r"\b[A-Z][a-zA-Z]+\b", plain)) - starts)):
         if w not in ALLOWED and w not in words:
             flags.append(f"name '{w}' not in thread")
     return sorted(flags)
@@ -197,7 +230,7 @@ def to_html(rows, today):
     for r in rows:
         dr = ""
         if "draft" in r:
-            fl = "".join(f"<li>{html.escape(f)}</li>" for f in r["flags"]) or "<li class=ok>No unsupported names or numbers</li>"
+            fl = "".join(f"<li>{html.escape(f)}</li>" for f in r["flags"]) or "<li class=ok>No unsupported names, numbers or claims found</li>"
             dr = (f"<pre>{html.escape(r['draft'])}</pre><ul class=flags>{fl}</ul>"
                   f"<div class=foot><span class=eng>Drafted by {html.escape(r['engine'])}</span><span class=btns>"
                   "<button class=primary onclick=\"this.closest('.card').classList.add('ok')\">Approve</button>"

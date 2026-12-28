@@ -15,7 +15,7 @@ Deal teams send a lot of first-touch outreach. Replies arrive at different times
 1. **Read the conversation.** The Claret adapter groups messages by Outlook conversation ID, strips quoted replies, and looks up the company in the CRM export.
 2. **Decide what to do.** Ordered Python rules recognise replies, referrals, deferrals, meetings and out-of-office messages. Each dashboard row shows the status, a message excerpt, the next action and a due date. A return date, for example, schedules a reminder for the next working day.
 3. **Prepare a draft.** The separate sample inbox can ask Claude to draft up to six replies concurrently using a Python thread pool. The default Claret dashboard uses templates with each sender’s greeting and sign-off. The Claret command also offers optional Claude drafting. This application uses no custom GPU kernels.
-4. **Review.** The checker looks for unfamiliar names and numbers. It can miss a swapped currency or an unsupported promise. An owner reads the evidence and decides whether to use the draft. The app stages the decision locally.
+4. **Review.** The checker flags names, numbers, amounts (including a changed currency or scale) and claims such as “signed” or “approved” that never appear in the thread. It compares words, not meaning. An owner reads the evidence and decides whether to use the draft. The app stages the decision locally.
 
 The sample inbox uses the following stages. The Claret adapter uses the organizer’s seven categories.
 
@@ -73,7 +73,7 @@ The hosted sample showed four drafts labelled Claude across seven fictional conv
 
 - The sample threads are fictional. No real people, companies or terms.
 - The stage rules are English regular expressions. They will miss phrasing they do not list (for example "ping me once the round closes") and do not handle other languages.
-- In a direct test, the checker flagged an unfamiliar 42% rate but accepted a change from £5.75m to $5.75m and the unsupported claim that a covenant had been signed.
+- The hackathon version of the checker accepted a change from £5.75m to $5.75m and an unsupported claim that a covenant had been signed. Both are now flagged and tested. It still can’t catch a claim whose key word is already in the thread (“once signed” becoming “signed”), or a promise worded in a way it doesn’t list.
 - Input is a JSON file. There is no Gmail or Outlook connector yet.
 - Approve and Skip mark the sample report in memory. The Claret dashboard stores approval decisions in the browser. Outlook draft creation and CRM write-back remain proposed integrations.
 
@@ -110,7 +110,7 @@ The organizer supplied synthetic data for 13 December 2026. The archive contains
 
 Claret’s scorer reported macro F1 of 1.000. It scores status accuracy and reports due dates separately. A direct comparison also matched all 40 default actions in both versions and all 40 structured extraction objects in the later demo. A review commit changed five unlabelled statuses and one additional due date. [Tagged submission](https://github.com/yonghwa11701-hash/followup-agent/tree/submitted-12-15) · [Review commit](https://github.com/yonghwa11701-hash/followup-agent/commit/07ea327)
 
-The later dashboard contains 182 sender-style templates and six introduction templates. Its browser checker reported zero flags across the 188 drafts. The Python checker flagged nine quoted day-of-month numbers, each supported by a dated message. Reviewers still need to check the meaning. The accompanying predictions include refreshed text for all 14 re-engagement drafts. [Prediction export](claret_predictions.json)
+The later dashboard contains 182 sender-style templates and six introduction templates. Its browser checker reported zero flags across the 188 drafts. The hackathon version of the Python checker flagged nine quoted day-of-month numbers, each supported by a dated message; it now accepts these and flags none of the 188. Reviewers still need to check the meaning. The accompanying predictions include refreshed text for all 14 re-engagement drafts. [Prediction export](claret_predictions.json)
 
 The dashboard includes editable timing rules, a weekly digest and proposed CRM corrections covering 84 stages, 154 dates, 62 owner mismatches, 11 referred contacts and three duplicate-company merges. These are proposed changes to synthetic records.
 
